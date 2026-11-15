@@ -13,6 +13,7 @@
 </head>
 
 <body>
+  <a class="skip-link" href="#top">본문 바로가기</a>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="Smoke Free 맨 위로"><img src="assets/images/header-footer.png" alt="Smoke Free" width="512" height="124"></a>
@@ -33,12 +34,12 @@
     </div>
   </header>
 
-    <main id="top">
+    <main id="top" tabindex="-1">
     <section id="about">
         <h2>서비스 소개</h2>
         <h3>실외 금연구역의 주소·면적·과태료·관리기관 등의 정보를 조회할 수 있는 서비스</h3>
     
-        <img src="assets/images/service.jpg" alt="전국 금연구역 조회 서비스">
+        <img src="assets/images/service.jpg" alt="전국 금연구역 조회 서비스 - 상쾌하고 깨끗한 내 도시를 위한 조회, 어디서든 금연구역을 검색하세요!">
 
         <p> 전국의 실외 금연구역 위치와 기본 정보를 한눈에 조회할 수 있습니다.</p>
         <p> 지자체별 관리기관 정보를 확인하여 쾌적한 환경을 함께 만들어 가세요.</p>
@@ -123,7 +124,7 @@
           <h3>사용자 정보</h3>
           <label for="nickname">사용자 이름</label>
           <input type="text" id="nickname" maxlength="10">
-          <p id="nicknameCount" aria-live="polite">0 / 10</p>
+          <p id="nicknameCount">0 / 10</p>
         </article>
 
         <article class="event-card">
@@ -167,7 +168,8 @@
           <p class="hero-note">전국 금연구역 표준데이터(공공데이터포털 Open API)를 기반으로 조회합니다.</p>
         </div>
         <figure class="hero-image">
-          <img src="assets/images/service.jpg" alt="전국 금연구역 조회 서비스" width="1920" height="1080">
+          <img src="assets/images/service.jpg"
+            alt="상쾌하고 깨끗한 내 도시를 위한 조회, 어디서든 금연구역을 검색하세요! 문구와 쾌적한 거리를 함께 산책하는 가족" width="1920" height="1080">
           <figcaption>Smoke Free 금연구역 조회 서비스</figcaption>
         </figure>
       </div>
@@ -198,14 +200,14 @@
                 <label for="presentation-title">시군구명 <span class="required">필수</span></label>
                 <input id="presentation-title" name="title" type="text" maxlength="60" placeholder="예: 관악구" autocomplete="off" aria-describedby="title-help title-status title-error">
                 <p id="title-help" class="field-help">한글로 시·군·구 이름을 2글자 이상 입력해 주세요. (예: 관악구, 가평군)</p>
-                <p id="title-status" class="field-status" aria-live="polite"></p>
+                <p id="title-status" class="field-status"></p>
                 <p id="title-error" class="field-error" role="alert"></p>
               </div>
               <div class="field">
                 <label for="flow-nickname">사용자 이름 <span class="optional">선택</span></label>
                 <input id="flow-nickname" name="nickname" type="text" maxlength="10" placeholder="예: 민지" autocomplete="off" aria-describedby="flow-nickname-help flow-nickname-count flow-nickname-error">
                 <p id="flow-nickname-help" class="field-help">입력하지 않아도 되고, 입력한다면 2~10자로 적어 주세요.</p>
-                <p id="flow-nickname-count" class="field-status" aria-live="polite">0 / 10자</p>
+                <p id="flow-nickname-count" class="field-status">0 / 10자</p>
                 <p id="flow-nickname-error" class="field-error" role="alert"></p>
               </div>
               <div class="step-actions step-actions-end">
@@ -305,7 +307,7 @@
       </div>
     </section>
 
-    <section id="archive-search" class="section container archive-section" aria-labelledby="archive-title" style="margin-top: 88px; padding-bottom: 40px;">
+    <section id="archive-search" class="section container archive-section" aria-labelledby="archive-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow">MY SEARCH ARCHIVE</p>
@@ -325,42 +327,42 @@
 
       <p id="result-count" class="result-count" role="status" aria-live="polite"></p>
       <p id="archive-status" class="archive-status" role="status" aria-live="polite"></p>
-      <div id="empty-state" class="empty-state" style="padding: 52px 24px; border: 1px dashed #c9d2e5; border-radius: 18px; background: var(--surface); text-align: center;">
-        <span class="empty-icon" aria-hidden="true" style="display: inline-grid; place-items: center; width: 47px; height: 47px; margin-bottom: 17px; border-radius: 13px; color: #0647f9; background: #edf0ff; font-size: 26px;">↗</span>
+      <div id="empty-state" class="empty-state">
+        <span class="empty-icon" aria-hidden="true">↗</span>
         <h3>아직 저장한 검색 기록이 없어요.</h3>
         <p>상세 검색에서 첫 금연구역 검색을 하면 이곳에서 다시 볼 수 있습니다.</p>
-        <a class="button button-secondary" href="#event-practice" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 11px 20px; border: 1px solid var(--line); border-radius: 10px; font-weight: 800; text-decoration: none;">검색 조건 만들러 가기</a>
+        <a class="button button-secondary" href="#event-practice">검색 조건 만들러 가기</a>
       </div>
-      <ul id="plan-list" class="plan-list" aria-label="저장한 검색 기록" hidden style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 0; margin: 0; list-style: none;"></ul>
+      <ul id="plan-list" class="plan-list" aria-label="저장한 검색 기록" hidden></ul>
     </section>
 
     <section id="subscribe" class="subscribe-card">
-          <h2>소식 받기</h2>
-            <form id="subscribe-form">
-              <label for="email">이메일</label>
-              <input type="email" id="email" name="email" placeholder="name@example.com">
-              <button id="subscribeButton" type="submit">소식 신청하기</button>
-            </form>
-            <p id="subscribeMessage" aria-live="polite">
-              이메일을 입력한 뒤 신청해주세요.
-            </p>
+      <h2>소식 받기</h2>
+      <form id="subscribe-form">
+        <label for="email">이메일</label>
+        <input type="email" id="email" name="email" placeholder="name@example.com">
+        <button id="subscribeButton" type="submit">소식 신청하기</button>
+      </form>
+      <p id="subscribeMessage" aria-live="polite">
+        이메일을 입력한 뒤 신청해주세요.
+      </p>
     </section>
 
   </main>
 
-  <dialog id="plan-dialog" class="plan-dialog" aria-labelledby="dialog-title" style="width: min(100% - 32px, 520px); max-width: none; padding: 26px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 70px rgba(10, 20, 55, .25);">
-    <div class="dialog-top" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-      <p class="eyebrow" style="margin: 0; color: #0647f9; font-size: 12px; font-weight: 800; text-transform: uppercase;">저장된 검색 기록</p>
-      <button id="dialog-close" class="icon-button" type="button" aria-label="닫기" style="width: 37px; height: 37px; border: 0; border-radius: 9px; background: #f3f6ff; color: var(--ink); font-size: 20px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">✕</button>
+  <dialog id="plan-dialog" class="plan-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-top">
+      <p class="eyebrow">저장된 검색 기록</p>
+      <button id="dialog-close" class="icon-button" type="button" aria-label="검색 기록 상세 닫기">✕</button>
     </div>
-    <h2 id="dialog-title" style="margin-bottom: 8px; font-size: 24px; font-weight: 800; overflow-wrap: anywhere;"></h2>
-    <p id="dialog-status" class="dialog-status" style="margin-bottom: 24px; font-size: 13px; color: var(--muted);"></p>
-    <dl class="summary-list" style="margin: 0; border-top: 1px solid var(--line);">
-      <div style="display: flex; justify-content: space-between; gap: 24px; padding: 15px 3px; border-bottom: 1px solid var(--line);"><dt style="color: var(--muted); font-size: 14px;">사용자 이름</dt><dd id="dialog-nickname" style="margin: 0; color: var(--ink); font-weight: 800; text-align: right;"></dd></div>
-      <div style="display: flex; justify-content: space-between; gap: 24px; padding: 15px 3px; border-bottom: 1px solid var(--line);"><dt style="color: var(--muted); font-size: 14px;">검색 결과 갯수</dt><dd id="dialog-duration" style="margin: 0; color: var(--ink); font-weight: 800; text-align: right;"></dd></div>
-      <div style="display: flex; justify-content: space-between; gap: 24px; padding: 15px 3px; border-bottom: 1px solid var(--line);"><dt style="color: var(--muted); font-size: 14px;">시설 유형 조건</dt><dd id="dialog-qna" style="margin: 0; color: var(--ink); font-weight: 800; text-align: right;"></dd></div>
+    <h2 id="dialog-title"></h2>
+    <p id="dialog-status" class="dialog-status"></p>
+    <dl class="summary-list">
+      <div><dt>사용자 이름</dt><dd id="dialog-nickname"></dd></div>
+      <div><dt>검색 결과 갯수</dt><dd id="dialog-duration"></dd></div>
+      <div><dt>시설 유형 조건</dt><dd id="dialog-qna"></dd></div>
     </dl>
-    <button id="dialog-done" class="button button-primary" type="button" style="width: 100%; margin-top: 25px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; color: #fff; background: #0647f9; font-weight: 800; border: 0; cursor: pointer;">확인했어요</button>
+    <button id="dialog-done" class="button button-primary" type="button">확인했어요</button>
   </dialog>
 
   <footer class="site-footer">

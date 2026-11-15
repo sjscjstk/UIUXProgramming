@@ -476,27 +476,16 @@ const navTargets = Array.from(navLinks).map((link) => document.querySelector(lin
 let navLockUntil = 0;
 let navTicking = false;
 
-function setCurrentLink(current) {
-  navLinks.forEach((link) => {
-    const isCurrent = link === current;
-    link.classList.toggle("is-current", isCurrent);
-    if (isCurrent) {
-      link.setAttribute("aria-current", "page");
-    } else {
-      link.removeAttribute("aria-current");
-    }
-  });
-}
 
 function findCurrentLinkByScroll() {
   const header = document.querySelector(".site-header");
   const line = (header ? header.offsetHeight : 0) + 40;
   let current = navLinks[0];
-
+  
   navTargets.forEach((target, index) => {
     if (target && target.getBoundingClientRect().top <= line) current = navLinks[index];
   });
-
+  
   const lastTarget = navTargets[navTargets.length - 1];
   const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
   if (atBottom && lastTarget && lastTarget.getBoundingClientRect().top < window.innerHeight * 0.6) {
@@ -508,6 +497,22 @@ function findCurrentLinkByScroll() {
 function updateCurrentNav() {
   if (Date.now() < navLockUntil) return;
   setCurrentLink(findCurrentLinkByScroll());
+}
+
+function setCurrentLink(current) {
+  navLinks.forEach((link) => {
+    const isCurrent = link === current;
+    link.classList.toggle("is-current", isCurrent);
+    if (isCurrent) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  });
+
+  const currentLink = document.querySelector('.main-nav a[aria-current="page"]');
+  const pageName = currentLink ? currentLink.textContent.trim() : "홈";
+  document.title = pageName + " | Smoke Free";
 }
 
 function lockNav(link) {
@@ -542,6 +547,15 @@ function setMenuOpen(open) {
 
 menuToggle.addEventListener("click", () => {
   setMenuOpen(!mainNav.classList.contains("is-open"));
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !mainNav.classList.contains("is-open")) return;
+
+  mainNav.classList.remove("is-open");
+  menuToggle.textContent = "메뉴 열기";
+  menuToggle.setAttribute("aria-expanded", "false");
+  menuToggle.focus();
 });
 
 navLinks.forEach((link) => {
@@ -586,16 +600,18 @@ function renderPlans() {
   const filterLabel = filterLabels[currentFilter];
 
   if (visiblePlans.length === 0) {
-    if (total === 0) {
-      if (emptyTitle) emptyTitle.textContent = "아직 저장한 검색 기록이 없어요.";
-      if (emptyDescription) emptyDescription.textContent = "상세 검색에서 첫 금연구역 검색을 하면 이곳에서 다시 볼 수 있습니다.";
-    } else {
-      if (emptyTitle) emptyTitle.textContent = "선택한 조건에 맞는 검색 기록이 없어요.";
-      if (emptyDescription) {
-        emptyDescription.textContent = `‘${filterLabel}’ 상태의 기록이 없습니다. 전체 ${total}개의 기록이 있으니 다른 상태를 선택해 보세요.`;
-      }
-    }
-    if (emptyAction) emptyAction.style.display = total === 0 ? "inline-flex" : "none";
+    const filtered = currentFilter !== "all";
+    emptyTitle.textContent = filtered
+      ? "선택한 상태의 검색 기록이 없어요."
+      : "아직 저장한 검색 기록이 없어요.";
+    emptyDescription.textContent = filtered
+      ? `‘${filterLabel}’ 상태의 검색 기록이 없습니다. 다른 상태를 선택해 보세요.`
+      : "상세 검색에서 첫 금연구역 검색을 하면 이곳에서 다시 볼 수 있습니다.";
+
+    emptyAction.hidden = false;
+    emptyAction.style.display = "inline-flex";
+    emptyAction.textContent = filtered ? "전체 보기" : "검색 조건 만들러 가기";
+    emptyAction.href = filtered ? "#archive-search" : "#event-practice";
   }
 
   if (resultCount) {
@@ -619,48 +635,39 @@ function renderPlans() {
   visiblePlans.forEach((plan) => {
     const card = document.createElement("li");
     card.className = `plan-card${plan.cancelled ? " is-cancelled" : ""}`;
-    card.style.cssText = "min-width: 0; padding: 23px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface);";
 
     const top = document.createElement("div");
     top.className = "plan-card-top";
-    top.style.cssText = "display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 15px;";
     
     const stateSpan = createText("span", "plan-state", plan.cancelled ? "취소됨" : "저장됨");
-    stateSpan.style.cssText = "padding: 4px 9px; border-radius: 6px; color: #0647f9; background: #edf0ff; font-size: 11px; font-weight: 800;";
     top.append(stateSpan);
 
     const date = new Date(plan.createdAt);
     if (!Number.isNaN(date.getTime())) {
       const timeTag = createText("time", "plan-date", new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric" }).format(date));
-      timeTag.style.cssText = "color: var(--muted); font-size: 12px;";
       top.append(timeTag);
     }
     card.append(top);
 
     const titleH3 = createText("h3", "plan-title", `[${plan.title}] 금연구역 조회`);
-    titleH3.style.cssText = "margin-bottom: 6px; font-size: 20px; font-weight: 800; color: var(--ink);";
     card.append(titleH3);
 
     const qnaTextStr = plan.qna ? `상세 조건(${plan.qnaCount}) 포함` : "시설 유형 조건 미포함";
     const metaP = createText("p", "plan-meta", `사용자: ${plan.nickname || "입력 안 함"} · 조회 갯수: ${plan.duration === "전체" ? "전체" : plan.duration + "개"} · ${qnaTextStr}`);
-    metaP.style.cssText = "margin-bottom: 20px; font-size: 13px; color: var(--muted);";
     card.append(metaP);
 
     const actions = document.createElement("div");
     actions.className = "plan-actions";
-    actions.style.cssText = "display: flex; flex-wrap: wrap; gap: 8px;";
 
     const openButton = createText("button", "button button-secondary", "내용 보기");
     openButton.type = "button";
     openButton.dataset.action = "open";
     openButton.dataset.id = plan.id;
-    openButton.style.cssText = "min-height: 41px; padding: 7px 13px; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-weight: 700;";
 
     const toggleButton = createText("button", "button button-text", plan.cancelled ? "검색 기록 되돌리기" : "검색 기록 취소하기");
     toggleButton.type = "button";
     toggleButton.dataset.action = "toggle";
     toggleButton.dataset.id = plan.id;
-    toggleButton.style.cssText = "min-height: 41px; padding: 7px 13px; font-size: 13px; color: #0647f9; background: transparent; border: 0; cursor: pointer; font-weight: 700;";
     
     actions.append(openButton, toggleButton);
     card.append(actions);
@@ -679,7 +686,21 @@ filterButtons.forEach((button) => {
     });
 
     renderPlans();
+
+    const count = getVisiblePlans().length;
+    const filterName = button.textContent.trim();
+    archiveStatus.textContent = count > 0
+      ? `${filterName} 검색 기록 ${count}개가 표시됩니다.`
+      : `${filterName} 검색 기록이 없습니다. 다른 조건을 선택해 보세요.`;
   });
+});
+
+emptyState.querySelector("a").addEventListener("click", (event) => {
+  if (currentFilter === "all") return;
+  event.preventDefault();
+  const allButton = document.querySelector('[data-filter="all"]');
+  allButton.click();
+  allButton.focus();
 });
 
 if (planList) {
@@ -703,11 +724,20 @@ if (planList) {
 
     const wasCancelled = plan.cancelled;
     plan.cancelled = !wasCancelled;
-    savePlans();
+    const saved = savePlans();
     renderPlans();
     if (archiveStatus) {
-      archiveStatus.textContent = `‘${plan.title}’ 검색 기록을 ${wasCancelled ? "다시 활성화했습니다" : "취소했습니다"}.`;
+      archiveStatus.textContent = saved
+        ? `‘${plan.title}’ 검색 기록을 ${wasCancelled ? "다시 활성화했습니다" : "취소했습니다"}.`
+        : "상태를 현재 화면에서 바꿨지만, 브라우저 저장 공간을 사용할 수 없어 새로고침하면 사라질 수 있습니다.";
     }
+    const nextButton = planList.querySelector(
+      `button[data-action="toggle"][data-id="${plan.id}"]`
+    );
+    const selectedFilter = document.querySelector(
+      '.filter-button[aria-pressed="true"]'
+    );
+    (nextButton || selectedFilter)?.focus();
   });
 }
 
