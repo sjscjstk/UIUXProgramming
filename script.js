@@ -1,15 +1,15 @@
 const flowNicknameInput = document.querySelector("#flow-nickname");
 const flowNicknameCount = document.querySelector("#flow-nickname-count");
-const serviceName = "Re:hear";
+const serviceName = "Smoke Free";
 let isSubcribed = false;
 let submitCount = 0;
 
 function makeSubscribeMessage(email, subscribed) {
-    if (subscribed == true) {
-        return email + "로 신청이 완료되었습니다.";
-    }
+  if (subscribed == true) {
+    return email + "로 신청이 완료되었습니다.";
+  }
 
-    return "이메일을 입력한 뒤 신청해주세요.";
+  return "이메일을 입력한 뒤 신청해주세요.";
 }
 
 const subscribeForm = document.querySelector("#subscribe-form");
@@ -18,37 +18,38 @@ const subscribeButton = document.querySelector("#subscribeButton");
 const subscribeMessage = document.querySelector("#subscribeMessage");
 
 function handleSubscribe(event) {
-    event.preventDefault();
+  event.preventDefault();
 
-    const subscriberEmail = emailInput.value.trim();
+  const subscriberEmail = emailInput.value.trim();
 
-    if (subscriberEmail === "") {
-        subscribeMessage.textContent = 
-            "이메일을 입력한 뒤 신청해주세요.";
-        emailInput.focus();
-        return;
-    }
+  if (subscriberEmail === "") {
+    subscribeMessage.textContent = "이메일을 입력한 뒤 신청해주세요.";
+    emailInput.focus();
+    return;
+  }
 
-    isSubcribed = true;
-    submitCount += 1;
+  isSubcribed = true;
+  submitCount += 1;
 
-    subscribeMessage.textContent =
-        makeSubscribeMessage(subscriberEmail, isSubcribed);
+  subscribeMessage.textContent = makeSubscribeMessage(
+    subscriberEmail,
+    isSubcribed
+  );
 
-    subscribeMessage.classList.add("is-success");
+  subscribeMessage.classList.add("is-success");
 
-    subscribeButton.textContent = "신청 완료";
-    subscribeButton.disabled = true;
+  subscribeButton.textContent = "신청 완료";
+  subscribeButton.disabled = true;
 }
 
 subscribeForm.addEventListener("submit", handleSubscribe);
 
 const themeButton = document.querySelector("#theme-button");
-  themeButton.addEventListener("click", () => {
-    const dark = document.body.classList.toggle("dark");
-    themeButton.textContent = dark ? "라이트 모드" : "다크 모드";
-    themeButton.setAttribute("aria-pressed", String(dark));
-  });
+themeButton.addEventListener("click", () => {
+  const dark = document.body.classList.toggle("dark");
+  themeButton.textContent = dark ? "라이트 모드" : "다크 모드";
+  themeButton.setAttribute("aria-pressed", String(dark));
+});
 
 const nicknameInput = document.querySelector("#nickname");
 const nicknameCount = document.querySelector("#nicknameCount");
@@ -72,10 +73,10 @@ function handleAgreeChange() {
   agreeMessage.textContent = agreed
     ? "확인이 완료되었습니다. 서비스를 시작할 수 있습니다."
     : "동의 후 서비스를 시작할 수 있습니다.";
-  
+
   if (agreed) {
     agreeMessage.classList.add("is-ready");
-  }else {
+  } else {
     agreeMessage.classList.remove("is-ready");
   }
 }
@@ -254,8 +255,12 @@ heroTitleInput.addEventListener("keydown", (event) => {
 
 function getTitleError(value) {
   if (!value) return "시군구명을 입력해 주세요. 예: 관악구";
-  if (/[^가-힣0-9\s]/.test(value)) return "한글 시군구명만 입력할 수 있어요. 영문·특수문자를 지우고 다시 입력해 주세요.";
-  if (value.length < MIN_TITLE) return `시군구명은 ${MIN_TITLE}글자 이상 입력해 주세요. 예: 관악구, 가평군`;
+  if (/[^가-힣0-9\s]/.test(value)) {
+    return "한글 시군구명만 입력할 수 있어요. 영문·특수문자를 지우고 다시 입력해 주세요.";
+  }
+  if (value.length < MIN_TITLE) {
+    return `시군구명은 ${MIN_TITLE}글자 이상 입력해 주세요. 예: 관악구, 가평군`;
+  }
   return "";
 }
 
@@ -301,7 +306,9 @@ function updateNicknameFeedback() {
   if (message) tail = ` · ${MIN_NICKNAME}글자 이상 필요`;
   else if (value) tail = " · ✓ 사용할 수 있어요";
   flowNicknameCount.textContent = `${raw.length} / 10자${tail}`;
-  if (flowNicknameError.textContent) setFieldError(flowNicknameInput, flowNicknameError, message);
+  if (flowNicknameError.textContent) {
+    setFieldError(flowNicknameInput, flowNicknameError, message);
+  }
 }
 
 function validateTitle() {
@@ -338,7 +345,9 @@ titleNext.addEventListener("click", () => {
 function setQnaOpen(open) {
   qnaOptions.hidden = !open;
   qnaOptions.disabled = !open;
-  qnaRadios.forEach((radio) => { radio.disabled = !open; });
+  qnaRadios.forEach((radio) => {
+    radio.disabled = !open;
+  });
 }
 
 qnaOption.addEventListener("change", () => setQnaOpen(qnaOption.checked));
@@ -357,14 +366,15 @@ optionNext.addEventListener("click", () => {
   formData.qnaCount = selectedQnaCount ? selectedQnaCount.value : "교육/어린이시설";
 
   summaryTitle.textContent = formData.title;
-  
+
   const currentNickname = flowNicknameInput ? flowNicknameInput.value.trim() : "";
   summaryNickname.textContent = currentNickname !== "" ? currentNickname : "입력 안 함";
 
-  summaryDuration.textContent = formData.duration === "전체" ? "전체 (최대 1,000개)" : `${formData.duration}개`;
+  summaryDuration.textContent =
+    formData.duration === "전체" ? "전체 (최대 1,000개)" : `${formData.duration}개`;
   summaryQna.textContent = formData.qna ? `${formData.qnaCount} 포함` : "포함 안 함";
 
-  showStep(2); 
+  showStep(2);
 });
 
 editInfoButton.addEventListener("click", () => showStep(0));
@@ -376,7 +386,9 @@ function readPlans() {
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey) || "[]");
     if (!Array.isArray(stored)) return [];
-    return stored.filter((plan) => plan && typeof plan.id === "string" && typeof plan.title === "string");
+    return stored.filter(
+      (plan) => plan && typeof plan.id === "string" && typeof plan.title === "string"
+    );
   } catch {
     return [];
   }
@@ -400,10 +412,8 @@ const archiveStatus = document.querySelector("#archive-status");
 const planDialog = document.querySelector("#plan-dialog");
 
 const navLinks = document.querySelectorAll(".main-nav a");
-
 const menuToggle = document.querySelector("#menu-toggle");
 const mainNav = document.querySelector("#main-nav");
-
 const filterButtons = document.querySelectorAll(".filter-button");
 let currentFilter = "all";
 
@@ -411,8 +421,14 @@ planForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (isSubmitting) return;
 
-  if (currentStep === 0) { titleNext.click(); return; }
-  if (currentStep === 1) { optionNext.click(); return; }
+  if (currentStep === 0) {
+    titleNext.click();
+    return;
+  }
+  if (currentStep === 1) {
+    optionNext.click();
+    return;
+  }
   if (currentStep !== 2) return;
 
   const titleMessage = getTitleError(titleInput.value.trim());
@@ -449,11 +465,16 @@ planForm.addEventListener("submit", (event) => {
       isSubmitting = false;
       finishButton.disabled = false;
       finishButton.removeAttribute("aria-busy");
-      setSubmitMessage("저장하지 못했습니다. 입력한 내용은 그대로 남아 있으니 다시 시도해 주세요.", "error");
+      setSubmitMessage(
+        "저장하지 못했습니다. 입력한 내용은 그대로 남아 있으니 다시 시도해 주세요.",
+        "error"
+      );
       return;
     }
 
     isSubmitting = false;
+    finishButton.disabled = false;
+    finishButton.removeAttribute("aria-busy");
     renderPlans();
     setSubmitMessage("", "");
     resultKeyword.textContent = formData.title;
@@ -472,23 +493,33 @@ function createText(tag, className, content) {
 const filterLabels = { all: "전체", active: "저장됨", cancelled: "취소됨" };
 const resultCount = document.querySelector("#result-count");
 
-const navTargets = Array.from(navLinks).map((link) => document.querySelector(link.getAttribute("href")));
+const navTargets = Array.from(navLinks).map((link) =>
+  document.querySelector(link.getAttribute("href"))
+);
 let navLockUntil = 0;
 let navTicking = false;
 
-
 function findCurrentLinkByScroll() {
   const header = document.querySelector(".site-header");
-  const line = (header ? header.offsetHeight : 0) + 40;
+  const isSidebar = window.innerWidth >= 901;
+  const line = isSidebar ? 80 : (header ? header.offsetHeight : 0) + 40;
   let current = navLinks[0];
-  
+
   navTargets.forEach((target, index) => {
-    if (target && target.getBoundingClientRect().top <= line) current = navLinks[index];
+    if (target && target.getBoundingClientRect().top <= line) {
+      current = navLinks[index];
+    }
   });
-  
+
   const lastTarget = navTargets[navTargets.length - 1];
-  const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-  if (atBottom && lastTarget && lastTarget.getBoundingClientRect().top < window.innerHeight * 0.6) {
+  const atBottom =
+    window.innerHeight + window.scrollY >=
+    document.documentElement.scrollHeight - 4;
+  if (
+    atBottom &&
+    lastTarget &&
+    lastTarget.getBoundingClientRect().top < window.innerHeight * 0.6
+  ) {
     current = navLinks[navLinks.length - 1];
   }
   return current;
@@ -521,17 +552,23 @@ function lockNav(link) {
   setTimeout(updateCurrentNav, 1250);
 }
 
-window.addEventListener("scroll", () => {
-  if (navTicking) return;
-  navTicking = true;
-  requestAnimationFrame(() => {
-    navTicking = false;
-    updateCurrentNav();
-  });
-}, { passive: true });
+window.addEventListener(
+  "scroll",
+  () => {
+    if (navTicking) return;
+    navTicking = true;
+    requestAnimationFrame(() => {
+      navTicking = false;
+      updateCurrentNav();
+    });
+  },
+  { passive: true }
+);
 
 window.addEventListener("hashchange", () => {
-  const link = Array.from(navLinks).find((item) => item.getAttribute("href") === window.location.hash);
+  const link = Array.from(navLinks).find(
+    (item) => item.getAttribute("href") === window.location.hash
+  );
   lockNav(link);
 });
 window.addEventListener("load", updateCurrentNav);
@@ -551,10 +588,7 @@ menuToggle.addEventListener("click", () => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape" || !mainNav.classList.contains("is-open")) return;
-
-  mainNav.classList.remove("is-open");
-  menuToggle.textContent = "메뉴 열기";
-  menuToggle.setAttribute("aria-expanded", "false");
+  setMenuOpen(false);
   menuToggle.focus();
 });
 
@@ -565,15 +599,8 @@ navLinks.forEach((link) => {
   });
 });
 
-window.matchMedia("(min-width: 801px)").addEventListener("change", (event) => {
+window.matchMedia("(min-width: 901px)").addEventListener("change", (event) => {
   if (event.matches) setMenuOpen(false);
-});
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && mainNav.classList.contains("is-open")) {
-    setMenuOpen(false);
-    menuToggle.focus();
-  }
 });
 
 function getVisiblePlans() {
@@ -582,6 +609,73 @@ function getVisiblePlans() {
     if (currentFilter === "cancelled") return plan.cancelled;
     return !plan.cancelled;
   });
+}
+
+function createPlanCard(plan) {
+  const card = document.createElement("li");
+  card.className = plan.cancelled ? "plan-card is-cancelled" : "plan-card";
+
+  const top = document.createElement("div");
+  top.className = "plan-card-top";
+
+  const state = createText(
+    "span",
+    "plan-state",
+    plan.cancelled ? "취소됨" : "저장됨"
+  );
+  top.append(state);
+
+  const date = new Date(plan.createdAt);
+  if (!Number.isNaN(date.getTime())) {
+    const dateText = new Intl.DateTimeFormat("ko-KR", {
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    }).format(date);
+    const time = createText("time", "plan-date", dateText);
+    time.dateTime = date.toISOString();
+    top.append(time);
+  }
+
+  const icon = createText("span", "plan-card-icon", "↗");
+  icon.setAttribute("aria-hidden", "true");
+  card.append(top, icon);
+
+  card.append(createText("h3", "plan-title", `[${plan.title}] 금연구역 조회`));
+
+  const qnaTextStr = plan.qna
+    ? `상세 조건(${plan.qnaCount}) 포함`
+    : "시설 유형 조건 미포함";
+  const durationText = plan.duration === "전체" ? "전체" : `${plan.duration}개`;
+
+  card.append(
+    createText(
+      "p",
+      "plan-meta",
+      `사용자: ${plan.nickname || "입력 안 함"} · 조회 갯수: ${durationText} · ${qnaTextStr}`
+    )
+  );
+
+  const actions = document.createElement("div");
+  actions.className = "plan-actions";
+
+  const openButton = createText("button", "button button-secondary", "내용 보기");
+  openButton.type = "button";
+  openButton.dataset.action = "open";
+  openButton.dataset.id = plan.id;
+
+  const toggleButton = createText(
+    "button",
+    "button button-text",
+    plan.cancelled ? "검색 기록 되돌리기" : "검색 기록 취소하기"
+  );
+  toggleButton.type = "button";
+  toggleButton.dataset.action = "toggle";
+  toggleButton.dataset.id = plan.id;
+
+  actions.append(openButton, toggleButton);
+  card.append(actions);
+  return card;
 }
 
 function renderPlans() {
@@ -633,45 +727,7 @@ function renderPlans() {
   }
 
   visiblePlans.forEach((plan) => {
-    const card = document.createElement("li");
-    card.className = `plan-card${plan.cancelled ? " is-cancelled" : ""}`;
-
-    const top = document.createElement("div");
-    top.className = "plan-card-top";
-    
-    const stateSpan = createText("span", "plan-state", plan.cancelled ? "취소됨" : "저장됨");
-    top.append(stateSpan);
-
-    const date = new Date(plan.createdAt);
-    if (!Number.isNaN(date.getTime())) {
-      const timeTag = createText("time", "plan-date", new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric" }).format(date));
-      top.append(timeTag);
-    }
-    card.append(top);
-
-    const titleH3 = createText("h3", "plan-title", `[${plan.title}] 금연구역 조회`);
-    card.append(titleH3);
-
-    const qnaTextStr = plan.qna ? `상세 조건(${plan.qnaCount}) 포함` : "시설 유형 조건 미포함";
-    const metaP = createText("p", "plan-meta", `사용자: ${plan.nickname || "입력 안 함"} · 조회 갯수: ${plan.duration === "전체" ? "전체" : plan.duration + "개"} · ${qnaTextStr}`);
-    card.append(metaP);
-
-    const actions = document.createElement("div");
-    actions.className = "plan-actions";
-
-    const openButton = createText("button", "button button-secondary", "내용 보기");
-    openButton.type = "button";
-    openButton.dataset.action = "open";
-    openButton.dataset.id = plan.id;
-
-    const toggleButton = createText("button", "button button-text", plan.cancelled ? "검색 기록 되돌리기" : "검색 기록 취소하기");
-    toggleButton.type = "button";
-    toggleButton.dataset.action = "toggle";
-    toggleButton.dataset.id = plan.id;
-    
-    actions.append(openButton, toggleButton);
-    card.append(actions);
-    planList.append(card);
+    planList.append(createPlanCard(plan));
   });
 }
 
@@ -689,9 +745,10 @@ filterButtons.forEach((button) => {
 
     const count = getVisiblePlans().length;
     const filterName = button.textContent.trim();
-    archiveStatus.textContent = count > 0
-      ? `${filterName} 검색 기록 ${count}개가 표시됩니다.`
-      : `${filterName} 검색 기록이 없습니다. 다른 조건을 선택해 보세요.`;
+    archiveStatus.textContent =
+      count > 0
+        ? `${filterName} 검색 기록 ${count}개가 표시됩니다.`
+        : `${filterName} 검색 기록이 없습니다. 다른 조건을 선택해 보세요.`;
   });
 });
 
@@ -712,23 +769,32 @@ if (planList) {
 
     if (button.dataset.action === "open") {
       document.querySelector("#dialog-title").textContent = `[${plan.title}] 금연구역 조회`;
-      document.querySelector("#dialog-status").textContent = plan.cancelled ? "취소된 검색 기록입니다." : "저장된 검색 기록입니다.";
-      document.querySelector("#dialog-nickname").textContent = plan.nickname || "입력 안 함";
-      document.querySelector("#dialog-duration").textContent = plan.duration === "전체" ? "전체 (최대 1,000개)" : `${plan.duration}개`;
-      document.querySelector("#dialog-qna").textContent = plan.qna ? `${plan.qnaCount} 포함` : "포함 안 함";
+      document.querySelector("#dialog-status").textContent = plan.cancelled
+        ? "취소된 검색 기록입니다."
+        : "저장된 검색 기록입니다.";
+      document.querySelector("#dialog-nickname").textContent =
+        plan.nickname || "입력 안 함";
+      document.querySelector("#dialog-duration").textContent =
+        plan.duration === "전체" ? "전체 (최대 1,000개)" : `${plan.duration}개`;
+      document.querySelector("#dialog-qna").textContent = plan.qna
+        ? `${plan.qnaCount} 포함`
+        : "포함 안 함";
       if (planDialog && typeof planDialog.showModal === "function") {
         planDialog.showModal();
       }
       return;
     }
 
+    if (button.dataset.action !== "toggle") return;
     const wasCancelled = plan.cancelled;
     plan.cancelled = !wasCancelled;
     const saved = savePlans();
     renderPlans();
     if (archiveStatus) {
       archiveStatus.textContent = saved
-        ? `‘${plan.title}’ 검색 기록을 ${wasCancelled ? "다시 활성화했습니다" : "취소했습니다"}.`
+        ? `‘${plan.title}’ 검색 기록을 ${
+            wasCancelled ? "다시 활성화했습니다" : "취소했습니다"
+          }.`
         : "상태를 현재 화면에서 바꿨지만, 브라우저 저장 공간을 사용할 수 없어 새로고침하면 사라질 수 있습니다.";
     }
     const nextButton = planList.querySelector(
@@ -747,6 +813,17 @@ if (dialogClose) dialogClose.addEventListener("click", () => planDialog.close())
 if (dialogDone) dialogDone.addEventListener("click", () => planDialog.close());
 
 renderPlans();
+
+const searchLoading = document.querySelector("#search-loading");
+const searchResultsList = document.querySelector("#search-results-list");
+const searchEmpty = document.querySelector("#search-empty");
+const searchEmptyMessage = document.querySelector("#search-empty-message");
+const changeConditionButton = document.querySelector("#change-condition-button");
+const searchError = document.querySelector("#search-error");
+const searchErrorMessage = document.querySelector("#search-error-message");
+const searchErrorDetail = document.querySelector("#search-error-detail");
+const retrySearchButton = document.querySelector("#retry-search-button");
+const resultKeyword = document.querySelector("#result-keyword");
 
 restartButton.addEventListener("click", () => {
   planForm.reset();
@@ -768,67 +845,99 @@ restartButton.addEventListener("click", () => {
   finishButton.removeAttribute("aria-busy");
   searchResultsList.innerHTML = "";
   searchResultsList.hidden = true;
-  searchEmpty.hidden = true;
+  if (searchEmpty) searchEmpty.hidden = true;
+  if (searchError) searchError.hidden = true;
   showStep(0);
   plannerSection.scrollIntoView({ block: "start", behavior: "smooth" });
   titleInput.focus();
 });
 
-const searchLoading = document.querySelector("#search-loading");
-const searchResultsList = document.querySelector("#search-results-list");
-const searchEmpty = document.querySelector("#search-empty");
-const resultKeyword = document.querySelector("#result-keyword");
+if (changeConditionButton) {
+  changeConditionButton.addEventListener("click", () => {
+    finishButton.disabled = false;
+    finishButton.removeAttribute("aria-busy");
+    showStep(0);
+    plannerSection.scrollIntoView({ block: "start", behavior: "smooth" });
+    titleInput.focus();
+  });
+}
+
+if (retrySearchButton) {
+  retrySearchButton.addEventListener("click", () => {
+    fetchSmokingZones();
+  });
+}
 
 async function fetchSmokingZones() {
   searchLoading.hidden = false;
   searchResultsList.hidden = true;
-  searchEmpty.hidden = true;
+  if (searchEmpty) searchEmpty.hidden = true;
+  if (searchError) searchError.hidden = true;
   searchResultsList.innerHTML = "";
 
-  const apiKey = "5%2BY1zwMSzW3g1bicboTzp1Hv3tECIrKQ6niTABRvowqGVv1xpaSxPQfllSCocK2Kv9z6bmJE3V8hDwhUeSS7wA%3D%3D";
-  
+  const apiKey =
+    "5%2BY1zwMSzW3g1bicboTzp1Hv3tECIrKQ6niTABRvowqGVv1xpaSxPQfllSCocK2Kv9z6bmJE3V8hDwhUeSS7wA%3D%3D";
   const encodedKeyword = encodeURIComponent(formData.title);
   const url = `https://api.data.go.kr/openapi/tn_pubr_public_prhsmk_zn_api?serviceKey=${apiKey}&numOfRows=1000&type=json&signguNm=${encodedKeyword}`;
 
   try {
     const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
     const textData = await response.text();
-    const data = JSON.parse(textData);
+    let data;
+    try {
+      data = JSON.parse(textData);
+    } catch {
+      throw new Error("응답 형식 오류");
+    }
+
+    const header = data.response?.header || data.header;
+    const resultCode = header?.resultCode;
+    const resultMsg = header?.resultMsg || data.resultMsg || "";
+    const isNoData = resultCode === "03" || /NO[_\s]?DATA/i.test(resultMsg);
 
     let items = [];
-    if (data.response && data.response.body && data.response.body.items) {
+    if (data.response?.body?.items) {
       items = data.response.body.items;
-    } else if (data.body && data.body.items) {
+    } else if (data.body?.items) {
       items = data.body.items;
     } else if (data.items) {
       items = data.items;
-    } else {
-      const errorMsg = data.header?.resultMsg || data.response?.header?.resultMsg || data.resultMsg || data.response?.OpenAPI_ServiceResponse?.cmmMsgHeader || data.OpenAPI_ServiceResponse?.cmmMsgHeader?.returnAuthMsg;
-      if (errorMsg && errorMsg !== "NORMAL SERVICE.") {
-        throw new Error(`API 오류: ${errorMsg}`);
+    } else if (!isNoData) {
+      const errorMsg =
+        resultMsg ||
+        data.response?.OpenAPI_ServiceResponse?.cmmMsgHeader?.returnAuthMsg ||
+        data.OpenAPI_ServiceResponse?.cmmMsgHeader?.returnAuthMsg;
+      if (errorMsg && errorMsg !== "NORMAL SERVICE." && errorMsg !== "NORMAL_SERVICE") {
+        throw new Error(errorMsg);
       }
     }
 
     if (!Array.isArray(items) && items.item) {
       items = items.item;
     }
-    
+
     if (!Array.isArray(items)) {
       items = [];
     }
 
     if (items.length === 0) {
       searchLoading.hidden = true;
-      searchEmpty.textContent = `‘${formData.title}’에 해당하는 금연구역 데이터가 없습니다. 시군구명을 확인해 주세요.`;
-      searchEmpty.hidden = false;
+      if (searchEmptyMessage) {
+        searchEmptyMessage.textContent = `‘${formData.title}’에 해당하는 금연구역 검색 결과가 없습니다.`;
+      }
+      if (searchEmpty) searchEmpty.hidden = false;
       return;
     }
 
     searchLoading.hidden = true;
-    items.forEach(item => {
+    items.forEach((item) => {
       const li = document.createElement("li");
       li.className = "result-item";
-      
+
       li.innerHTML = `
         <div class="result-title">${item.prhsmkNm || "금연구역명 없음"}</div>
         <dl class="result-details">
@@ -838,8 +947,8 @@ async function fetchSmokingZones() {
           <dt>시군구명</dt><dd>${item.signguNm || "-"}</dd>
           <dt>금연구역구분</dt><dd>${item.prhsmkSe || "-"}</dd>
           <dt>금연구역지정근거명</dt><dd>${item.prhsmkAppnBasis || "-"}</dd>
-          <dt>금연구역면적</dt><dd>${item.prhsmkAr ? item.prhsmkAr + ' ㎡' : "-"}</dd>
-          <dt>위반과태료</dt><dd>${item.ffnlg ? item.ffnlg + ' 원' : "-"}</dd>
+          <dt>금연구역면적</dt><dd>${item.prhsmkAr ? item.prhsmkAr + " ㎡" : "-"}</dd>
+          <dt>위반과태료</dt><dd>${item.ffnlg ? item.ffnlg + " 원" : "-"}</dd>
           <dt>위반신고전화번호</dt><dd>${item.phoneNumber || "-"}</dd>
           <dt>소재지도로명주소</dt><dd>${item.rdnmadr || "-"}</dd>
           <dt>소재지지번주소</dt><dd>${item.lnmadr || "-"}</dd>
@@ -854,10 +963,14 @@ async function fetchSmokingZones() {
       searchResultsList.appendChild(li);
     });
     searchResultsList.hidden = false;
-
   } catch (error) {
     searchLoading.hidden = true;
-    searchEmpty.innerHTML = `${error.message}`;
-    searchEmpty.hidden = false;
+    if (searchErrorMessage) {
+      searchErrorMessage.textContent = "공공데이터를 불러오지 못했습니다.";
+    }
+    if (searchErrorDetail) {
+      searchErrorDetail.textContent = `네트워크 연결이나 공공데이터포털 서버가 일시적으로 불안정할 수 있습니다. 잠시 후 다시 시도해 주세요. (${error.message})`;
+    }
+    if (searchError) searchError.hidden = false;
   }
 }

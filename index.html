@@ -17,7 +17,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="Smoke Free 맨 위로"><img src="assets/images/header-footer.png" alt="Smoke Free" width="512" height="124"></a>
-
+      <a class="sidebar-cta" href="#event-practice"> <span aria-hidden="true">＋</span> 다시 검색하기</a>
       <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false">메뉴 열기</button>
 
       <nav id="main-nav" class="main-nav" aria-label="주요 메뉴">
@@ -299,7 +299,20 @@
               <div id="search-results-container" class="search-results-wrapper" aria-live="polite" style="width: 100%; margin-top: 40px;">
                 <p id="search-loading" class="status-message">공공데이터를 불러오는 중입니다...</p>
                 <ul id="search-results-list" class="results-list" hidden></ul>
-                <p id="search-empty" class="status-message error-message" hidden></p>
+
+                <div id="search-empty" class="status-card is-empty" role="status" hidden>
+                  <span class="status-badge">검색 결과 없음</span>
+                  <h4 id="search-empty-message">해당 지역의 금연구역 데이터가 없습니다.</h4>
+                  <p class="status-guide">시군구명 표기(예: 관악구, 가평군)를 확인하거나 다른 지역명으로 조건을 바꿔 다시 검색해 보세요.</p>
+                  <button id="change-condition-button" class="button button-secondary" type="button">검색 조건 바꾸기</button>
+                </div>
+
+                <div id="search-error" class="status-card is-error" role="alert" hidden>
+                  <span class="status-badge">불러오기 실패</span>
+                  <h4 id="search-error-message">공공데이터를 불러오지 못했습니다.</h4>
+                  <p id="search-error-detail" class="status-guide">네트워크 연결이나 공공데이터포털 서버가 일시적으로 불안정할 수 있습니다. 잠시 후 다시 시도해 주세요.</p>
+                  <button id="retry-search-button" class="button button-primary" type="button">다시 시도하기</button>
+                </div>
               </div>
             </div>
           </form>
