@@ -333,7 +333,6 @@ function validateNickname() {
   return !message;
 }
 
-// 저장 중 상태 관리 (저장 버튼 + 처음부터 입력하기 버튼 함께 잠금)
 function setSubmitState(state, message = "") {
   isSubmitting = state === "submitting";
   planForm.setAttribute("aria-busy", String(isSubmitting));
@@ -406,7 +405,6 @@ optionNext.addEventListener("click", () => {
 editInfoButton.addEventListener("click", () => showStep(0));
 editOptionsButton.addEventListener("click", () => showStep(1));
 
-// ===== 13주차: 작성 중인 내용 임시 보관 및 복구 (sessionStorage) =====
 const draftKey = "smoke-free-search-draft-v1";
 const draftStatus = document.querySelector("#draft-status");
 const draftDiscard = document.querySelector("#draft-discard");
@@ -557,7 +555,6 @@ if (draftDiscard) {
   });
 }
 
-// ===== 최종 저장 목록 (localStorage) =====
 const storageKey = "smoke-free-search-plans-v1";
 
 function readPlans() {
@@ -645,7 +642,18 @@ planForm.addEventListener("submit", (event) => {
 
     setSubmitState("idle", "");
     clearDraft();
+
+    currentFilter = "active";
+    filterButtons.forEach((button) => {
+      const selected = button.dataset.filter === "active";
+      button.classList.toggle("is-active", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
     renderPlans();
+    if (archiveStatus) {
+      archiveStatus.textContent = `‘${formData.title}’ 검색 기록을 저장됨 목록에 추가했습니다.`;
+    }
+
     resultKeyword.textContent = formData.title;
     showStep(3, false);
     fetchSmokingZones();
@@ -984,6 +992,7 @@ if (dialogDone) dialogDone.addEventListener("click", () => planDialog.close());
 renderPlans();
 
 const searchLoading = document.querySelector("#search-loading");
+const searchSummary = document.querySelector("#search-summary");
 const searchResultsList = document.querySelector("#search-results-list");
 const searchEmpty = document.querySelector("#search-empty");
 const searchEmptyMessage = document.querySelector("#search-empty-message");
@@ -1012,6 +1021,10 @@ restartButton.addEventListener("click", () => {
   setSubmitState("idle", "");
   searchResultsList.innerHTML = "";
   searchResultsList.hidden = true;
+  if (searchSummary) {
+    searchSummary.hidden = true;
+    searchSummary.textContent = "";
+  }
   if (searchEmpty) searchEmpty.hidden = true;
   if (searchError) searchError.hidden = true;
   showStep(0, false);
@@ -1037,14 +1050,22 @@ if (retrySearchButton) {
 async function fetchSmokingZones() {
   searchLoading.hidden = false;
   searchResultsList.hidden = true;
+  if (searchSummary) {
+    searchSummary.hidden = true;
+    searchSummary.textContent = "";
+  }
   if (searchEmpty) searchEmpty.hidden = true;
   if (searchError) searchError.hidden = true;
   searchResultsList.innerHTML = "";
 
   const apiKey =
     "5%2BY1zwMSzW3g1bicboTzp1Hv3tECIrKQ6niTABRvowqGVv1xpaSxPQfllSCocK2Kv9z6bmJE3V8hDwhUeSS7wA%3D%3D";
+  const limit =
+    formData.duration === "전체" ? 1000 : Number(formData.duration) || 100;
+  const limitLabel =
+    formData.duration === "전체" ? "전체 (최대 1,000개)" : `${limit}개`;
   const encodedKeyword = encodeURIComponent(formData.title);
-  const url = `https://api.data.go.kr/openapi/tn_pubr_public_prhsmk_zn_api?serviceKey=${apiKey}&numOfRows=1000&type=json&signguNm=${encodedKeyword}`;
+  const url = `https://api.data.go.kr/openapi/tn_pubr_public_prhsmk_zn_api?serviceKey=${apiKey}&numOfRows=${limit}&type=json&signguNm=${encodedKeyword}`;
 
   try {
     const response = await fetch(url);
@@ -1064,6 +1085,10 @@ async function fetchSmokingZones() {
     const resultCode = header?.resultCode;
     const resultMsg = header?.resultMsg || data.resultMsg || "";
     const isNoData = resultCode === "03" || /NO[_\s]?DATA/i.test(resultMsg);
+
+    const rawTotalCount =
+      data.response?.body?.totalCount ?? data.body?.totalCount;
+    const totalCount = Number(rawTotalCount);
 
     let items = [];
     if (data.response?.body?.items) {
@@ -1094,7 +1119,9 @@ async function fetchSmokingZones() {
       items = [];
     }
 
-    if (items.length === 0) {
+    const displayItems = items.slice(0, limit);
+
+    if (displayItems.length === 0) {
       searchLoading.hidden = true;
       if (searchEmptyMessage) {
         searchEmptyMessage.textContent = `‘${formData.title}’에 해당하는 금연구역 검색 결과가 없습니다.`;
@@ -1104,12 +1131,21 @@ async function fetchSmokingZones() {
     }
 
     searchLoading.hidden = true;
-    items.forEach((item) => {
+
+    if (searchSummary) {
+      const hasTotal = Number.isFinite(totalCount) && totalCount > 0;
+      searchSummary.textContent = hasTotal
+        ? `전체 ${totalCount.toLocaleString("ko-KR")}건 중 ${displayItems.length.toLocaleString("ko-KR")}건을 표시하고 있습니다. (선택 조건: ${limitLabel})`
+        : `총 ${displayItems.length.toLocaleString("ko-KR")}건의 금연구역을 표시하고 있습니다. (선택 조건: ${limitLabel})`;
+      searchSummary.hidden = false;
+    }
+
+    displayItems.forEach((item, index) => {
       const li = document.createElement("li");
       li.className = "result-item";
 
       li.innerHTML = `
-        <div class="result-title">${item.prhsmkNm || "금연구역명 없음"}</div>
+        <div class="result-title">${index + 1}. ${item.prhsmkNm || "금연구역명 없음"}</div>
         <dl class="result-details">
           <dt>금연구역명</dt><dd>${item.prhsmkNm || "-"}</dd>
           <dt>금연구역범위상세</dt><dd>${item.prhsmkScopeDesc || "-"}</dd>
