@@ -20,6 +20,8 @@ html {
   --periwinkle: #8078ff;
   --navy: #050632;
   --lime: #cfff5e;
+  --focus: #002ed5;
+  --focus-on-dark: #cfff5e;
   --danger: #b43147;
   --success: #1f7a45;
   --success-bg: #e7f7ed;
@@ -39,7 +41,9 @@ body.dark {
   --lavender: #30365c;
   --periwinkle: #b2adff;
   --navy: #050822;
-  --lime: #d8ff77;
+  --lime: #a7fd60;
+  --focus: #a7fd60;
+  --focus-on-dark: #d8ff77;
   --danger: #ff9baa;
   --success: #76dbaa;
   --success-bg: #1c332c;
@@ -225,8 +229,16 @@ input[type="email"] {
 input[type="text"]:focus,
 input[type="email"]:focus {
   outline: none;
-  border-color: var(--blue);
+  border-color: var(--focus);
   box-shadow: 0 0 0 3px rgba(6, 71, 249, 0.14);
+}
+
+input[type="text"]:focus-visible,
+input[type="email"]:focus-visible,
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 /* 기본 button 태그 (주요 실행 버튼: 파란색 배경) */
@@ -259,20 +271,21 @@ button:hover,
 button:focus-visible,
 .button:focus-visible,
 a:focus-visible {
-  outline: 3px solid rgba(6, 71, 249, 0.35);
-  outline-offset: 2px;
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .skip-link {
   position: fixed;
   top: 8px;
   left: 8px;
-  z-index: 10;
+  z-index: 20;
   padding: 10px 14px;
-  border: 2px solid var(--blue);
+  border: 2px solid var(--focus);
   border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
+  font-weight: 800;
   transform: translateY(-160%);
 }
 
@@ -638,8 +651,14 @@ form {
 }
 
 .training-flow .hero-field input:focus {
-  border-color: #89a7ff;
-  outline: 3px solid rgba(137, 167, 255, 0.4);
+  border-color: var(--focus-on-dark);
+  outline: 3px solid var(--focus-on-dark);
+  outline-offset: 2px;
+}
+
+.training-flow .hero .button:focus-visible {
+  outline: 3px solid var(--focus-on-dark);
+  outline-offset: 3px;
 }
 
 .training-flow .hero-field-error {
@@ -730,6 +749,24 @@ form {
   border-radius: 22px;
   background: var(--surface);
   box-shadow: var(--shadow);
+}
+
+.draft-notice {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(750px, calc(100% - 32px));
+  margin: 20px auto 0;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+.draft-notice p { margin: 0; }
+.draft-notice:has(p:empty) {
+  margin-top: 0;
+  padding: 0;
+  border: 0;
 }
 
 .training-flow .progress {
@@ -1420,7 +1457,7 @@ body.dark .status-card.is-error .status-badge {
   box-shadow: inset 0 0 0 1px var(--blue);
 }
 .choice-card input:focus-visible + span {
-  outline: 3px solid var(--periwinkle);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 .sidebar-cta { display: none; }
@@ -1545,9 +1582,14 @@ body.dark .status-card.is-error .status-badge {
   }
 
   .training-flow .duration-options {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
   }
-
+  .training-flow .choice-card span {
+    height: 100%;
+    min-height: 84px;
+    padding: 12px 10px;
+  }
   #recording-dialog .dialog-actions,
   .training-flow .step-actions {
     flex-direction: column-reverse;
@@ -1601,6 +1643,27 @@ body.dark .status-card.is-error .status-badge {
   .summary-list dd {
     max-width: 62%;
   }
+  .training-flow .duration-options {
+  gap: 6px;
+}
+
+.training-flow .choice-card span {
+  padding: 12px 6px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.training-flow .choice-card strong {
+  font-size: 15px;
+}
+
+.training-flow .choice-card small {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.35;
+  word-break: keep-all;
+}
 }
 
 @media (max-width: 700px) {
@@ -1683,9 +1746,10 @@ body.dark .status-card.is-error .status-badge {
     color: #ffffff;
   }
 
-  .theme-button:focus-visible {
-    outline: 3px solid var(--periwinkle);
-    outline-offset: 2px;
+  .site-header a:focus-visible,
+  .site-header button:focus-visible {
+    outline: 3px solid var(--focus-on-dark);
+    outline-offset: 3px;
   }
 }
 
@@ -1705,4 +1769,5 @@ body.dark .status-card.is-error .status-badge {
     gap: 8px;
     padding-top: 10px;
   }
+  .draft-notice { flex-wrap: wrap; }
 }
