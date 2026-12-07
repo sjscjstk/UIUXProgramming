@@ -188,7 +188,7 @@ h2 {
 
 h3 {
   color: var(--ink);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.4;
 }
@@ -1705,7 +1705,7 @@ body.dark .status-card.is-error .status-badge {
   }
 
   h2 {
-    font-size: 28px;
+    font-size: 25px;
   }
 
   form {
