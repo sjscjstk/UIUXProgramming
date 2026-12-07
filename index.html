@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20260925-2">
-  <script src="script.js?v=20260925-2" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261206-1">
+  <script src="script.js?v=20261206-1" defer></script>
 </head>
 
 <body>
@@ -17,7 +17,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="Smoke Free 맨 위로"><img src="assets/images/header-footer.png" alt="Smoke Free" width="512" height="124"></a>
-      <a class="sidebar-cta" href="#event-practice"> <span aria-hidden="true">＋</span> 다시 검색하기</a>
+      <a class="sidebar-cta" href="#event-practice"><span aria-hidden="true">＋</span> 상세 검색하기</a>
       <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false">메뉴 열기</button>
 
       <nav id="main-nav" class="main-nav" aria-label="주요 메뉴">
@@ -25,6 +25,7 @@
           <li><a href="#about">서비스 소개</a></li>
           <li><a href="#features">주요 기능</a></li>
           <li><a href="#steps">이용 방법</a></li>
+          <li><a href="#quick-search">간편 검색</a></li>
           <li><a href="#event-practice">상세 검색</a></li>
           <li><a href="#archive-search">내 검색 정보</a></li>
           <li><a href="#subscribe">소식 받기</a></li>
@@ -34,15 +35,20 @@
     </div>
   </header>
 
-    <main id="top" tabindex="-1">
-    <section id="about">
-        <h2>서비스 소개</h2>
-        <h3>실외 금연구역의 주소·면적·과태료·관리기관 등의 정보를 조회할 수 있는 서비스</h3>
-    
-        <img src="assets/images/service.jpg" alt="전국 금연구역 조회 서비스 - 상쾌하고 깨끗한 내 도시를 위한 조회, 어디서든 금연구역을 검색하세요!">
+  <main id="top" tabindex="-1">
+    <section id="about" class="about-section">
+      <h2>서비스 소개</h2>
+      <h3>실외 금연구역의 주소·면적·과태료·관리기관 등의 정보를 조회할 수 있는 서비스</h3>
 
-        <p> 전국의 실외 금연구역 위치와 기본 정보를 한눈에 조회할 수 있습니다.</p>
-        <p> 지자체별 관리기관 정보를 확인하여 쾌적한 환경을 함께 만들어 가세요.</p>
+      <img src="assets/images/service.jpg" alt="전국 금연구역 조회 서비스 - 상쾌하고 깨끗한 내 도시를 위한 조회, 어디서든 금연구역을 검색하세요!">
+
+      <p class="about-target"><strong>외출·산책 전 주변 금연구역을 확인하려는 일반 시민, 어린이 보호구역 주변을 살피는 보호자, 지자체별 금연구역 현황을 정리하는 실무자</strong>를 위한 서비스입니다.</p>
+      <p>전국의 실외 금연구역 위치와 기본 정보(주소·면적·과태료·관리기관 등 17개 항목)를 조건별로 조회하고, 검색 기록 관리 및 엑셀(CSV) 저장까지 한 번에 끝낼 수 있습니다.</p>
+
+      <div class="about-actions">
+        <a class="button button-primary" href="#event-practice">상세 검색 시작하기 <span aria-hidden="true">→</span></a>
+        <a class="button button-secondary" href="#quick-search">시군구 간편 검색하기</a>
+      </div>
     </section>
 
     <section id="features">
@@ -56,7 +62,7 @@
                 aria-selected="true"
                 aria-controls="feature-practice"
                 data-target="#feature-practice">
-                간편 검색 기능
+          간편 검색 기능
         </button>
 
         <button id="tab-audience"
@@ -66,7 +72,7 @@
                 aria-selected="false"
                 aria-controls="feature-audience"
                 data-target="#feature-audience">
-                상세 검색 기능
+          상세 검색 기능
         </button>
 
         <button id="tab-feedback"
@@ -76,75 +82,139 @@
                 aria-selected="false"
                 aria-controls="feature-feedback"
                 data-target="#feature-feedback">
-                엑셀 저장 기능
+          엑셀 저장 기능
         </button>
-  </div>
+      </div>
 
-  <div id="feature-practice"
-       class="panel is-active"
-       role="tabpanel"
-       aria-labelledby="tab-practice">
-      <h3>간편 검색 기능</h3>
-      <p>금연구역을 간편하게 검색할 수 있습니다.</p>
-  </div>
+      <div id="feature-practice"
+           class="panel is-active"
+           role="tabpanel"
+           aria-labelledby="tab-practice">
+        <h3>간편 검색 기능</h3>
+        <p>별도의 단계 설정 없이 시군구명만 입력해 주변 실외 금연구역 정보를 빠르게 조회할 수 있습니다.</p>
+        <a class="button button-secondary feature-link" href="#quick-search">간편 검색 바로가기</a>
+      </div>
 
-  <div id="feature-audience"
-       class="panel"
-       role="tabpanel"
-       aria-labelledby="tab-audience"
-       hidden>
-      <h3>상세 검색 기능</h3>
-      <p>시도명, 검색 결과 갯수, 시설 유형명 등의 항목을 선택하여 상세히 검색할 수 있습니다.</p>
-  </div>
+      <div id="feature-audience"
+           class="panel"
+           role="tabpanel"
+           aria-labelledby="tab-audience"
+           hidden>
+        <h3>상세 검색 기능</h3>
+          <p>시군구명, 검색 결과 갯수(50개·100개·전체), 시설 유형(공공·교육·다중이용·기타) 조건을 지정해 조회하고 기록을 저장·관리할 수 있습니다.</p>
+          <li><strong>검색 조건 설정 :</strong> 검색 결과 표시 갯수(50개·100개·전체)와 상세 시설 유형(공공·교육·다중이용·기타) 조건을 선택합니다.</li>
+        <a class="button button-secondary feature-link" href="#event-practice">상세 검색 바로가기</a>
+      </div>
 
-  <div id="feature-feedback"
-       class="panel"
-       role="tabpanel"
-       aria-labelledby="tab-feedback"
-       hidden>
-    <h3>엑셀 저장 기능</h3>
-    <p>조회한 데이터를 엑셀파일로 다운로드 할 수 있습니다.</p>
-  </div>
+      <div id="feature-feedback"
+           class="panel"
+           role="tabpanel"
+           aria-labelledby="tab-feedback"
+           hidden>
+        <h3>엑셀 저장 기능</h3>
+        <p>간편 검색과 상세 검색으로 조회한 금연구역 상세 정보(주소·면적·과태료 등 17개 항목)를 엑셀 호환 CSV 파일로 내려받을 수 있습니다.</p>
+      </div>
     </section>
 
     <section id="steps">
       <h2>이용 방법</h2>
       <ol>
-        <li><strong>약관 동의 및 시작 :</strong> 상세 검색에서 사용자 이름(선택)을 입력하고 이용 약관에 동의한 뒤 서비스를 시작합니다.</li>
-        <li><strong>지역(시군구명) 입력 :</strong> 조회할 지역의 시군구명(예: 관악구, 가평군)을 한글 2글자 이상 입력합니다.</li>
+        <li><strong>간편 검색으로 빠른 조회 :</strong> 간편 검색에서 시군구명(예: 관악구, 강남구)을 입력해 즉시 금연구역을 확인하고 엑셀(CSV)로 저장합니다.</li>
+        <li><strong>상세 검색 시작 및 지역 입력 :</strong> 상세 검색에서 사용자 이름(선택)을 입력하고 이용 약관에 동의한 뒤 조회할 시군구명을 한글 2글자 이상 입력합니다.</li>
         <li><strong>검색 조건 설정 :</strong> 검색 결과 표시 갯수(50개·100개·전체)와 상세 시설 유형(공공·교육·다중이용시설) 조건을 선택합니다.</li>
-        <li><strong>결과 조회 및 기록 관리 :</strong> 금연구역 상세 정보(주소·면적·과태료 등)를 확인하고, 내 검색 정보에서 저장된 검색 기록을 상태별로 관리합니다.</li>
+        <li><strong>결과 조회·엑셀 저장 및 기록 관리 :</strong> 금연구역 상세 정보 확인 및 엑셀(CSV) 저장을 진행하고, 내 검색 정보에서 저장된 검색 기록을 상태별로 관리합니다.</li>
       </ol>
+    </section>
+
+    <section id="quick-search" class="quick-search-section" aria-labelledby="quick-search-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">QUICK SEARCH</p>
+          <h2 id="quick-search-title">간편 검색</h2>
+        </div>
+        <p>시군구명만 입력하면 전국 금연구역 표준데이터에서 최대 100건을 빠르게 조회합니다.</p>
+      </div>
+
+      <div class="quick-search-card">
+        <form id="quick-search-form" class="quick-search-form" novalidate>
+          <label class="quick-label" for="quick-keyword">시군구명</label>
+          <div class="quick-input-row">
+            <input id="quick-keyword"
+                   name="quickKeyword"
+                   type="text"
+                   maxlength="60"
+                   placeholder="예: 관악구, 강남구, 가평군"
+                   autocomplete="off"
+                   aria-describedby="quick-search-help quick-search-error">
+            <button id="quick-search-button" class="button button-primary" type="submit">간편 검색하기</button>
+          </div>
+          <p id="quick-search-help" class="field-help">한글 시·군·구 이름을 2글자 이상 입력하거나 아래 예시 지역을 눌러 바로 조회할 수 있습니다.</p>
+          <p id="quick-search-error" class="field-error" role="alert" aria-live="polite"></p>
+        </form>
+
+        <div class="quick-chips" role="group" aria-label="예시 지역 빠른 선택">
+          <button class="quick-chip" type="button" data-keyword="관악구">관악구</button>
+          <button class="quick-chip" type="button" data-keyword="강남구">강남구</button>
+          <button class="quick-chip" type="button" data-keyword="서초구">서초구</button>
+          <button class="quick-chip" type="button" data-keyword="유성구">유성구</button>
+        </div>
+
+        <div id="quick-results-container" class="search-results-wrapper" aria-live="polite">
+          <p id="quick-loading" class="status-message" hidden>공공데이터를 불러오는 중입니다...</p>
+
+          <div id="quick-results-toolbar" class="results-toolbar" hidden>
+            <p id="quick-search-summary" class="search-summary" role="status"></p>
+            <button id="quick-excel-button" class="button button-secondary excel-button" type="button">엑셀 저장 (.csv)</button>
+          </div>
+          <p id="quick-export-status" class="export-status" role="status" aria-live="polite"></p>
+
+          <ul id="quick-results-list" class="results-list" hidden></ul>
+
+          <div id="quick-empty" class="status-card is-empty" role="status" hidden>
+            <span class="status-badge">검색 결과 없음</span>
+            <h4 id="quick-empty-message">해당 지역의 금연구역 데이터가 없습니다.</h4>
+            <p class="status-guide">시군구명 표기(예: 관악구, 가평군)를 확인하거나 다른 지역명으로 다시 검색해 보세요.</p>
+            <button id="quick-reset-button" class="button button-secondary" type="button">지역명 다시 입력하기</button>
+          </div>
+
+          <div id="quick-error" class="status-card is-error" role="alert" hidden>
+            <span class="status-badge">불러오기 실패</span>
+            <h4 id="quick-error-message">공공데이터를 불러오지 못했습니다.</h4>
+            <p id="quick-error-detail" class="status-guide">네트워크 연결이나 공공데이터포털 서버가 일시적으로 불안정할 수 있습니다. 잠시 후 다시 시도해 주세요.</p>
+            <button id="quick-retry-button" class="button button-primary" type="button">다시 시도하기</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section id="event-practice">
       <h2>상세 검색</h2>
 
-        <article class="event-card">
-          <h3>사용자 정보</h3>
-          <label for="nickname">사용자 이름</label>
-          <input type="text" id="nickname" maxlength="10">
-          <p id="nicknameCount">0 / 10</p>
-        </article>
+      <article class="event-card">
+        <h3>사용자 정보</h3>
+        <label for="nickname">사용자 이름</label>
+        <input type="text" id="nickname" maxlength="10" placeholder="예: 아리">
+        <p id="nicknameCount">0 / 10</p>
+      </article>
 
-        <article class="event-card">
-          <h3>이용 약관 동의</h3>
-          <label class="agree-row">
-            <input type="checkbox" id="agreeCheck">
-              금연구역 안내 이용약관에 동의합니다.
-          </label>
-            <p id="agreeMessage" aria-live="polite">
-              약관 동의 후 서비스를 시작할 수 있습니다.
-            </p>
-            <button id="startButton" type="button" disabled>
-              서비스 시작하기
-            </button>
-        </article>
+      <article class="event-card">
+        <h3>이용 약관 동의</h3>
+        <label class="agree-row">
+          <input type="checkbox" id="agreeCheck">
+          금연구역 안내 이용약관에 동의합니다.
+        </label>
+        <p id="agreeMessage" aria-live="polite">
+          약관 동의 후 서비스를 시작할 수 있습니다.
+        </p>
+        <button id="startButton" type="button" disabled>
+          서비스 시작하기
+        </button>
+      </article>
     </section>
 
     <dialog id="recording-dialog" aria-labelledby="recording-title" aria-describedby="recording-description">
       <h2 id="recording-title">이용 약관 안내</h2>
-      <p id="recording-description">금연 구역 검색 정보를 제공할 수 있습니다. 지금은 기본 조건만 설정하며 검색 정보는 제공하지 않습니다.</p>
+      <p id="recording-description">공공데이터포털의 전국 금연구역 표준데이터(Open API)를 바탕으로 시군구별 실외 금연구역 정보를 조회합니다. 저장한 검색 조건은 현재 브라우저에만 보관됩니다.</p>
       <div class="dialog-actions">
         <button id="recording-cancel" type="button">돌아가기</button>
         <button id="recording-confirm" type="button">동의하고 서비스 시작하기</button>
@@ -157,7 +227,7 @@
           <p class="eyebrow">SMOKE FREE ZONE SEARCH</p>
           <h1 id="hero-title">검색할 장소를<br><em>입력해 주세요.</em></h1>
           <p class="hero-description">조회할 시군구명을 입력하고 상세 검색을 시작하세요. 검색 결과 갯수와 시설 유형 조건을 설정하여 원하는 금연구역 정보를 확인할 수 있습니다.</p>
-          
+
           <div class="hero-field">
             <label for="hero-title-input">시군구명</label>
             <input id="hero-title-input" type="text" placeholder="예: 관악구" aria-describedby="hero-title-error">
@@ -169,7 +239,7 @@
         </div>
         <figure class="hero-image">
           <img src="assets/images/service.jpg"
-            alt="상쾌하고 깨끗한 내 도시를 위한 조회, 어디서든 금연구역을 검색하세요! 문구와 쾌적한 거리를 함께 산책하는 가족" width="1920" height="1080">
+               alt="상쾌하고 깨끗한 내 도시를 위한 조회, 어디서든 금연구역을 검색하세요! 문구와 쾌적한 거리를 함께 산책하는 가족" width="1920" height="1080">
           <figcaption>Smoke Free 금연구역 조회 서비스</figcaption>
         </figure>
       </div>
@@ -180,7 +250,7 @@
             <p class="eyebrow">SEARCH OPTIONS</p>
             <h2 id="planner-title">검색 조건 정보 입력</h2>
           </div>
-          <p>이전 단계로 돌아가도 입력한 검색 조건은 그대로 유지됩니다.</p>
+          <p>이전 단계로 돌아가거나 새로고침해도 작성 중인 검색 조건은 임시 보관됩니다.</p>
         </div>
 
         <div class="planner-card">
@@ -192,12 +262,11 @@
 
           <div class="draft-notice">
             <p id="draft-status" role="status" aria-live="polite"></p>
-            <button id="draft-discard" class="button button-secondary"
-                    type="button" hidden>
+            <button id="draft-discard" class="button button-secondary" type="button" hidden>
               처음부터 입력하기
             </button>
           </div>
-          
+
           <form id="plan-form" novalidate>
             <!-- STEP 01: 검색 정보 -->
             <div class="flow-step step" data-step="1">
@@ -228,7 +297,7 @@
               <p class="step-kicker">STEP 02 / 검색 조건</p>
               <h3>어떤 조건으로 검색할까요?</h3>
               <p class="step-description">검색 결과 표시 갯수와 상세 시설 유형 포함 여부를 선택하세요.</p>
-              
+
               <fieldset class="field choice-fieldset">
                 <legend>검색 결과 갯수</legend>
                 <div class="duration-options">
@@ -252,7 +321,7 @@
                   <input id="qna-option" type="checkbox">
                   <span>
                     <strong>상세 시설 유형 조건 포함</strong>
-                    <small>조회할 금연구역의 시설 분류를 추가로 지정할 수 있습니다.</small>
+                    <small>조회할 금연구역의 시설 분류를 추가로 지정해 필터링합니다.</small>
                   </span>
                 </label>
                 <fieldset id="qna-options" class="qna-options" hidden>
@@ -261,6 +330,7 @@
                     <label><input type="radio" name="qna-count" disabled value="공공/청사시설"> 공공/청사시설</label>
                     <label><input type="radio" name="qna-count" disabled value="교육/어린이시설" checked> 교육/어린이시설</label>
                     <label><input type="radio" name="qna-count" disabled value="다중이용시설(공원·정류장)"> 다중이용시설(공원·정류장)</label>
+                    <label><input type="radio" name="qna-count" disabled value="기타"> 기타(음식점·주거·건축물 등)</label>
                   </div>
                 </fieldset>
               </div>
@@ -298,21 +368,27 @@
               <p class="step-kicker">검색 및 조건 저장 완료</p>
               <h3>검색 조건이 안전하게 보관되었습니다.</h3>
               <p>입력하신 <strong><span id="result-keyword"></span></strong> 주변의 공공데이터 검색 결과입니다. 저장된 조건은 아래 <strong>'내 금연구역 검색 보기'</strong>에서 다시 확인할 수 있습니다.</p>
-              
+
               <div class="complete-actions">
                 <a class="button button-primary" href="#archive-search">내 금연구역 검색 보기 <span aria-hidden="true">↗</span></a>
                 <button id="restart-button" class="button button-secondary" type="button">새 조건 설정하기</button>
               </div>
 
-              <div id="search-results-container" class="search-results-wrapper" aria-live="polite" style="width: 100%; margin-top: 40px;">
+              <div id="search-results-container" class="search-results-wrapper" aria-live="polite">
                 <p id="search-loading" class="status-message">공공데이터를 불러오는 중입니다...</p>
-                <p id="search-summary" class="search-summary" role="status" hidden></p>
+
+                <div id="detail-results-toolbar" class="results-toolbar" hidden>
+                  <p id="search-summary" class="search-summary" role="status"></p>
+                  <button id="detail-excel-button" class="button button-secondary excel-button" type="button">엑셀 저장 (.csv)</button>
+                </div>
+                <p id="detail-export-status" class="export-status" role="status" aria-live="polite"></p>
+
                 <ul id="search-results-list" class="results-list" hidden></ul>
 
                 <div id="search-empty" class="status-card is-empty" role="status" hidden>
                   <span class="status-badge">검색 결과 없음</span>
                   <h4 id="search-empty-message">해당 지역의 금연구역 데이터가 없습니다.</h4>
-                  <p class="status-guide">시군구명 표기(예: 관악구, 가평군)를 확인하거나 다른 지역명으로 조건을 바꿔 다시 검색해 보세요.</p>
+                  <p id="search-empty-guide" class="status-guide">시군구명 표기(예: 관악구, 가평군)를 확인하거나 다른 지역명으로 조건을 바꿔 다시 검색해 보세요.</p>
                   <button id="change-condition-button" class="button button-secondary" type="button">검색 조건 바꾸기</button>
                 </div>
 
@@ -369,7 +445,6 @@
         이메일을 입력한 뒤 신청해주세요.
       </p>
     </section>
-
   </main>
 
   <dialog id="plan-dialog" class="plan-dialog" aria-labelledby="dialog-title">
@@ -384,14 +459,41 @@
       <div><dt>검색 결과 갯수</dt><dd id="dialog-duration"></dd></div>
       <div><dt>시설 유형 조건</dt><dd id="dialog-qna"></dd></div>
     </dl>
+
+    <div class="dialog-results-section" aria-live="polite">
+      <h3 class="dialog-results-title">조회된 금연구역 목록</h3>
+      <p id="dialog-loading" class="status-message" hidden>공공데이터를 불러오는 중입니다...</p>
+
+      <div id="dialog-results-toolbar" class="results-toolbar" hidden>
+        <p id="dialog-search-summary" class="search-summary" role="status"></p>
+        <button id="dialog-excel-button" class="button button-secondary excel-button" type="button">엑셀 저장 (.csv)</button>
+      </div>
+      <p id="dialog-export-status" class="export-status" role="status" aria-live="polite"></p>
+
+      <ul id="dialog-results-list" class="results-list dialog-results-list" hidden></ul>
+
+      <div id="dialog-empty" class="status-card is-empty" role="status" hidden>
+        <span class="status-badge">검색 결과 없음</span>
+        <h4 id="dialog-empty-message">해당 조건의 금연구역 데이터가 없습니다.</h4>
+        <p id="dialog-empty-guide" class="status-guide">시군구명이나 시설 유형 조건에 일치하는 데이터가 없습니다.</p>
+      </div>
+
+      <div id="dialog-error" class="status-card is-error" role="alert" hidden>
+        <span class="status-badge">불러오기 실패</span>
+        <h4 id="dialog-error-message">공공데이터를 불러오지 못했습니다.</h4>
+        <p id="dialog-error-detail" class="status-guide">네트워크 연결이나 공공데이터포털 서버가 일시적으로 불안정할 수 있습니다.</p>
+        <button id="dialog-retry-button" class="button button-primary" type="button">다시 시도하기</button>
+      </div>
+    </div>
+
     <button id="dialog-done" class="button button-primary" type="button">확인했어요</button>
   </dialog>
 
   <footer class="site-footer">
     <div class="container">
-    <span class="brand"><img src="assets/images/header-footer.png" alt="Smoke Free" width="512" height="124"></span>
-    <small>전국 금연구역 조회 서비스 · 2026</small>
+      <span class="brand"><img src="assets/images/header-footer.png" alt="Smoke Free" width="512" height="124"></span>
+      <small>전국 금연구역 조회 서비스 · 2026</small>
     </div>
   </footer>
-  </body>
+</body>
 </html>

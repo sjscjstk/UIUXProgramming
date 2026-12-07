@@ -497,7 +497,8 @@ function restoreDraft() {
   const validQnaCounts = [
     "공공/청사시설",
     "교육/어린이시설",
-    "다중이용시설(공원·정류장)"
+    "다중이용시설(공원·정류장)",
+    "기타"
   ];
   const qnaCount = validQnaCounts.includes(draft.qnaCount)
     ? draft.qnaCount
@@ -656,7 +657,7 @@ planForm.addEventListener("submit", (event) => {
 
     resultKeyword.textContent = formData.title;
     showStep(3, false);
-    fetchSmokingZones();
+    fetchSmokingZones(currentPlan.id);
   }, 600);
 });
 
@@ -880,7 +881,6 @@ function renderPlans() {
       : "상세 검색에서 첫 금연구역 검색을 하면 이곳에서 다시 볼 수 있습니다.";
 
     emptyAction.hidden = false;
-    emptyAction.style.display = "inline-flex";
     emptyAction.textContent = filtered ? "전체 보기" : "검색 조건 만들러 가기";
     emptyAction.href = filtered ? "#archive-search" : "#event-practice";
   }
@@ -959,6 +959,7 @@ if (planList) {
       if (planDialog && typeof planDialog.showModal === "function") {
         planDialog.showModal();
       }
+      loadDialogSmokingZones(plan);
       return;
     }
 
@@ -991,17 +992,538 @@ if (dialogDone) dialogDone.addEventListener("click", () => planDialog.close());
 
 renderPlans();
 
+const API_KEY =
+  "5%2BY1zwMSzW3g1bicboTzp1Hv3tECIrKQ6niTABRvowqGVv1xpaSxPQfllSCocK2Kv9z6bmJE3V8hDwhUeSS7wA%3D%3D";
+
+const FACILITY_KEYWORDS = {
+  "공공/청사시설": [
+    "청사",
+    "공공",
+    "보건",
+    "의료",
+    "병원",
+    "병의원",
+    "사회복지",
+    "도서관",
+    "법원",
+    "자치단체"
+  ],
+  "교육/어린이시설": [
+    "학교",
+    "유치원",
+    "어린이집",
+    "어린이놀이",
+    "어린이운송",
+    "학원",
+    "교습",
+    "교육",
+    "절대보호",
+    "정화구역",
+    "청소년활동",
+    "청소년시설"
+  ],
+  "다중이용시설(공원·정류장)": [
+    "공원",
+    "정류",
+    "승강장",
+    "승차대",
+    "버스",
+    "택시",
+    "교통",
+    "거리",
+    "등산로",
+    "산책로",
+    "해수욕장",
+    "휴게소",
+    "체육",
+    "공연",
+    "지하상점가",
+    "대규모점포",
+    "숙박",
+    "목욕",
+    "골프",
+    "당구",
+    "체력단련"
+  ]
+};
+
+function classifyFacilityType(prhsmkSe) {
+  const normalized = String(prhsmkSe || "").replace(/\s+/g, "");
+  if (!normalized) return "기타";
+
+  if (FACILITY_KEYWORDS["공공/청사시설"].some((k) => normalized.includes(k))) {
+    return "공공/청사시설";
+  }
+  if (FACILITY_KEYWORDS["교육/어린이시설"].some((k) => normalized.includes(k))) {
+    return "교육/어린이시설";
+  }
+  if (FACILITY_KEYWORDS["다중이용시설(공원·정류장)"].some((k) => normalized.includes(k))) {
+    return "다중이용시설(공원·정류장)";
+  }
+  return "기타";
+}
+
+function matchesFacilityType(item, facilityType) {
+  return classifyFacilityType(item.prhsmkSe) === facilityType;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+async function requestSmokingZoneApi(keyword, numOfRows) {
+  const encodedKeyword = encodeURIComponent(keyword);
+  const url = `https://api.data.go.kr/openapi/tn_pubr_public_prhsmk_zn_api?serviceKey=${API_KEY}&numOfRows=${numOfRows}&type=json&signguNm=${encodedKeyword}`;
+
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+
+  const textData = await response.text();
+  let data;
+  try {
+    data = JSON.parse(textData);
+  } catch {
+    throw new Error("응답 형식 오류");
+  }
+
+  const header = data.response?.header || data.header;
+  const resultCode = header?.resultCode;
+  const resultMsg = header?.resultMsg || data.resultMsg || "";
+  const isNoData = resultCode === "03" || /NO[_\s]?DATA/i.test(resultMsg);
+
+  const rawTotalCount =
+    data.response?.body?.totalCount ?? data.body?.totalCount;
+  const totalCount = Number(rawTotalCount);
+
+  let items = [];
+  if (data.response?.body?.items) {
+    items = data.response.body.items;
+  } else if (data.body?.items) {
+    items = data.body.items;
+  } else if (data.items) {
+    items = data.items;
+  } else if (!isNoData) {
+    const errorMsg =
+      resultMsg ||
+      data.response?.OpenAPI_ServiceResponse?.cmmMsgHeader?.returnAuthMsg ||
+      data.OpenAPI_ServiceResponse?.cmmMsgHeader?.returnAuthMsg;
+    if (
+      errorMsg &&
+      errorMsg !== "NORMAL SERVICE." &&
+      errorMsg !== "NORMAL_SERVICE"
+    ) {
+      throw new Error(errorMsg);
+    }
+  }
+
+  if (!Array.isArray(items) && items.item) {
+    items = items.item;
+  }
+
+  if (!Array.isArray(items)) {
+    items = [];
+  }
+
+  return { items, totalCount };
+}
+
+function renderSmokingZoneList(listElement, items) {
+  listElement.innerHTML = "";
+  items.forEach((item, index) => {
+    const li = document.createElement("li");
+    li.className = "result-item";
+
+    li.innerHTML = `
+      <div class="result-title">${index + 1}. ${escapeHtml(item.prhsmkNm || "금연구역명 없음")}</div>
+      <dl class="result-details">
+        <dt>금연구역명</dt><dd>${escapeHtml(item.prhsmkNm || "-")}</dd>
+        <dt>금연구역범위상세</dt><dd>${escapeHtml(item.prhsmkScopeDesc || "-")}</dd>
+        <dt>시도명</dt><dd>${escapeHtml(item.ctprvnNm || "-")}</dd>
+        <dt>시군구명</dt><dd>${escapeHtml(item.signguNm || "-")}</dd>
+        <dt>금연구역구분</dt><dd>${escapeHtml(item.prhsmkSe || "-")} (${classifyFacilityType(item.prhsmkSe)})</dd>
+        <dt>금연구역지정근거명</dt><dd>${escapeHtml(item.prhsmkAppnBasis || "-")}</dd>
+        <dt>금연구역면적</dt><dd>${item.prhsmkAr ? `${escapeHtml(item.prhsmkAr)} ㎡` : "-"}</dd>
+        <dt>위반과태료</dt><dd>${item.ffnlg ? `${escapeHtml(item.ffnlg)} 원` : "-"}</dd>
+        <dt>위반신고전화번호</dt><dd>${escapeHtml(item.phoneNumber || "-")}</dd>
+        <dt>소재지도로명주소</dt><dd>${escapeHtml(item.rdnmadr || "-")}</dd>
+        <dt>소재지지번주소</dt><dd>${escapeHtml(item.lnmadr || "-")}</dd>
+        <dt>관리기관명</dt><dd>${escapeHtml(item.institutionNm || "-")}</dd>
+        <dt>위도</dt><dd>${escapeHtml(item.latitude || "-")}</dd>
+        <dt>경도</dt><dd>${escapeHtml(item.longitude || "-")}</dd>
+        <dt>데이터기준일자</dt><dd>${escapeHtml(item.referenceDate || "-")}</dd>
+        <dt>제공기관코드</dt><dd>${escapeHtml(item.instt_code || "-")}</dd>
+        <dt>제공기관기관명</dt><dd>${escapeHtml(item.instt_nm || "-")}</dd>
+      </dl>
+    `;
+    listElement.appendChild(li);
+  });
+}
+
+function escapeCsvCell(value) {
+  const str = String(value ?? "-").replace(/\r?\n/g, " ");
+  if (/[",\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+function exportResultsToCsv(items, filePrefix, statusElement) {
+  if (!Array.isArray(items) || items.length === 0) {
+    if (statusElement) {
+      statusElement.textContent = "저장할 검색 결과가 없습니다.";
+    }
+    return;
+  }
+
+  const headers = [
+    "번호",
+    "금연구역명",
+    "금연구역범위상세",
+    "시도명",
+    "시군구명",
+    "금연구역구분",
+    "금연구역지정근거명",
+    "금연구역면적(㎡)",
+    "위반과태료(원)",
+    "위반신고전화번호",
+    "소재지도로명주소",
+    "소재지지번주소",
+    "관리기관명",
+    "위도",
+    "경도",
+    "데이터기준일자",
+    "제공기관코드",
+    "제공기관기관명"
+  ];
+
+  const rows = items.map((item, index) => [
+    index + 1,
+    item.prhsmkNm || "-",
+    item.prhsmkScopeDesc || "-",
+    item.ctprvnNm || "-",
+    item.signguNm || "-",
+    item.prhsmkSe || "-",
+    item.prhsmkAppnBasis || "-",
+    item.prhsmkAr || "-",
+    item.ffnlg || "-",
+    item.phoneNumber || "-",
+    item.rdnmadr || "-",
+    item.lnmadr || "-",
+    item.institutionNm || "-",
+    item.latitude || "-",
+    item.longitude || "-",
+    item.referenceDate || "-",
+    item.instt_code || "-",
+    item.instt_nm || "-"
+  ]);
+
+  const csvContent =
+    "\uFEFF" +
+    [headers, ...rows]
+      .map((row) => row.map(escapeCsvCell).join(","))
+      .join("\r\n");
+
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  const safePrefix = filePrefix.replace(/[\\/:*?"<>|]/g, "_");
+  const filename = `${safePrefix}_${y}${m}${d}.csv`;
+
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+
+  if (statusElement) {
+    statusElement.textContent = `${filename} 파일(${items.length.toLocaleString("ko-KR")}건)을 저장했습니다.`;
+  }
+}
+
+const quickSearchForm = document.querySelector("#quick-search-form");
+const quickKeywordInput = document.querySelector("#quick-keyword");
+const quickSearchError = document.querySelector("#quick-search-error");
+const quickChips = document.querySelectorAll(".quick-chip");
+const quickLoading = document.querySelector("#quick-loading");
+const quickResultsToolbar = document.querySelector("#quick-results-toolbar");
+const quickSearchSummary = document.querySelector("#quick-search-summary");
+const quickExcelButton = document.querySelector("#quick-excel-button");
+const quickExportStatus = document.querySelector("#quick-export-status");
+const quickResultsList = document.querySelector("#quick-results-list");
+const quickEmpty = document.querySelector("#quick-empty");
+const quickEmptyMessage = document.querySelector("#quick-empty-message");
+const quickResetButton = document.querySelector("#quick-reset-button");
+const quickError = document.querySelector("#quick-error");
+const quickErrorMessage = document.querySelector("#quick-error-message");
+const quickErrorDetail = document.querySelector("#quick-error-detail");
+const quickRetryButton = document.querySelector("#quick-retry-button");
+
+let lastQuickKeyword = "";
+let lastQuickResults = [];
+
+async function runQuickSearch(keyword) {
+  const trimmed = keyword.trim();
+  const message = getTitleError(trimmed);
+  if (message) {
+    setFieldError(quickKeywordInput, quickSearchError, message);
+    quickKeywordInput.focus();
+    return;
+  }
+
+  setFieldError(quickKeywordInput, quickSearchError, "");
+  lastQuickKeyword = trimmed;
+  lastQuickResults = [];
+
+  quickLoading.hidden = false;
+  quickResultsToolbar.hidden = true;
+  quickResultsList.hidden = true;
+  quickEmpty.hidden = true;
+  quickError.hidden = true;
+  quickExportStatus.textContent = "";
+  quickResultsList.innerHTML = "";
+
+  try {
+    const { items, totalCount } = await requestSmokingZoneApi(trimmed, 100);
+    const displayItems = items.slice(0, 100);
+
+    if (displayItems.length === 0) {
+      quickLoading.hidden = true;
+      quickEmptyMessage.textContent = `‘${trimmed}’에 해당하는 금연구역 검색 결과가 없습니다.`;
+      quickEmpty.hidden = false;
+      return;
+    }
+
+    lastQuickResults = displayItems;
+    quickLoading.hidden = true;
+
+    const hasTotal = Number.isFinite(totalCount) && totalCount > 0;
+    quickSearchSummary.textContent = hasTotal
+      ? `‘${trimmed}’ 간편 검색: 전체 ${totalCount.toLocaleString("ko-KR")}건 중 ${displayItems.length.toLocaleString("ko-KR")}건을 표시하고 있습니다.`
+      : `‘${trimmed}’ 간편 검색: 총 ${displayItems.length.toLocaleString("ko-KR")}건을 표시하고 있습니다.`;
+    quickResultsToolbar.hidden = false;
+
+    renderSmokingZoneList(quickResultsList, displayItems);
+    quickResultsList.hidden = false;
+  } catch (error) {
+    quickLoading.hidden = true;
+    quickErrorMessage.textContent = "공공데이터를 불러오지 못했습니다.";
+    quickErrorDetail.textContent = `네트워크 연결이나 공공데이터포털 서버가 일시적으로 불안정할 수 있습니다. 잠시 후 다시 시도해 주세요. (${error.message})`;
+    quickError.hidden = false;
+  }
+}
+
+if (quickSearchForm) {
+  quickSearchForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    runQuickSearch(quickKeywordInput.value);
+  });
+}
+
+if (quickKeywordInput) {
+  quickKeywordInput.addEventListener("input", () => {
+    if (!quickSearchError.textContent) return;
+    const message = getTitleError(quickKeywordInput.value.trim());
+    setFieldError(quickKeywordInput, quickSearchError, message);
+  });
+}
+
+quickChips.forEach((chip) => {
+  chip.addEventListener("click", () => {
+    const keyword = chip.dataset.keyword || "";
+    quickKeywordInput.value = keyword;
+    runQuickSearch(keyword);
+  });
+});
+
+if (quickResetButton) {
+  quickResetButton.addEventListener("click", () => {
+    quickEmpty.hidden = true;
+    quickKeywordInput.focus();
+    quickKeywordInput.select();
+  });
+}
+
+if (quickRetryButton) {
+  quickRetryButton.addEventListener("click", () => {
+    if (lastQuickKeyword) runQuickSearch(lastQuickKeyword);
+  });
+}
+
+if (quickExcelButton) {
+  quickExcelButton.addEventListener("click", () => {
+    exportResultsToCsv(
+      lastQuickResults,
+      `SmokeFree_간편검색_${lastQuickKeyword || "조회결과"}`,
+      quickExportStatus
+    );
+  });
+}
+
 const searchLoading = document.querySelector("#search-loading");
+const detailResultsToolbar = document.querySelector("#detail-results-toolbar");
 const searchSummary = document.querySelector("#search-summary");
+const detailExcelButton = document.querySelector("#detail-excel-button");
+const detailExportStatus = document.querySelector("#detail-export-status");
 const searchResultsList = document.querySelector("#search-results-list");
 const searchEmpty = document.querySelector("#search-empty");
 const searchEmptyMessage = document.querySelector("#search-empty-message");
+const searchEmptyGuide = document.querySelector("#search-empty-guide");
 const changeConditionButton = document.querySelector("#change-condition-button");
 const searchError = document.querySelector("#search-error");
 const searchErrorMessage = document.querySelector("#search-error-message");
 const searchErrorDetail = document.querySelector("#search-error-detail");
 const retrySearchButton = document.querySelector("#retry-search-button");
 const resultKeyword = document.querySelector("#result-keyword");
+
+let lastDetailResults = [];
+let lastDetailPlanId = null;
+const planResultsCache = new Map();
+
+const dialogLoading = document.querySelector("#dialog-loading");
+const dialogResultsToolbar = document.querySelector("#dialog-results-toolbar");
+const dialogSearchSummary = document.querySelector("#dialog-search-summary");
+const dialogExcelButton = document.querySelector("#dialog-excel-button");
+const dialogExportStatus = document.querySelector("#dialog-export-status");
+const dialogResultsList = document.querySelector("#dialog-results-list");
+const dialogEmpty = document.querySelector("#dialog-empty");
+const dialogEmptyMessage = document.querySelector("#dialog-empty-message");
+const dialogEmptyGuide = document.querySelector("#dialog-empty-guide");
+const dialogError = document.querySelector("#dialog-error");
+const dialogErrorMessage = document.querySelector("#dialog-error-message");
+const dialogErrorDetail = document.querySelector("#dialog-error-detail");
+const dialogRetryButton = document.querySelector("#dialog-retry-button");
+
+let activeDialogPlan = null;
+let lastDialogResults = [];
+
+if (planDialog) {
+  planDialog.addEventListener("close", () => {
+    activeDialogPlan = null;
+  });
+}
+
+if (dialogRetryButton) {
+  dialogRetryButton.addEventListener("click", () => {
+    if (activeDialogPlan) loadDialogSmokingZones(activeDialogPlan, true);
+  });
+}
+
+if (dialogExcelButton) {
+  dialogExcelButton.addEventListener("click", () => {
+    if (!activeDialogPlan) return;
+    const suffix = activeDialogPlan.qna
+      ? `${activeDialogPlan.title}_${activeDialogPlan.qnaCount}`
+      : activeDialogPlan.title;
+    exportResultsToCsv(
+      lastDialogResults,
+      `SmokeFree_저장기록_${suffix || "조회결과"}`,
+      dialogExportStatus
+    );
+  });
+}
+
+function renderDialogResults(plan, result) {
+  const { items, filteredItems, displayItems, totalCount, limitLabel } = result;
+
+  if (displayItems.length === 0) {
+    if (plan.qna && items.length > 0) {
+      dialogEmptyMessage.textContent = `‘${plan.title}’의 조회 데이터 ${items.length.toLocaleString("ko-KR")}건 중 ‘${plan.qnaCount}’ 조건에 해당하는 금연구역이 없습니다.`;
+      dialogEmptyGuide.textContent =
+        "상세 시설 유형 조건을 다른 항목으로 바꾸거나 해제해 새로 검색해 보세요.";
+    } else {
+      dialogEmptyMessage.textContent = `‘${plan.title}’에 해당하는 금연구역 검색 결과가 없습니다.`;
+      dialogEmptyGuide.textContent =
+        "시군구명 표기(예: 관악구, 가평군)를 확인해 새로 검색해 보세요.";
+    }
+    dialogEmpty.hidden = false;
+    return;
+  }
+
+  lastDialogResults = displayItems;
+  const hasTotal = Number.isFinite(totalCount) && totalCount > 0;
+  if (plan.qna) {
+    dialogSearchSummary.textContent = `‘${plan.qnaCount}’ 조건에 일치하는 ${filteredItems.length.toLocaleString("ko-KR")}건 중 ${displayItems.length.toLocaleString("ko-KR")}건을 표시하고 있습니다. (선택 조건: ${limitLabel})`;
+  } else {
+    dialogSearchSummary.textContent = hasTotal
+      ? `전체 ${totalCount.toLocaleString("ko-KR")}건 중 ${displayItems.length.toLocaleString("ko-KR")}건을 표시하고 있습니다. (선택 조건: ${limitLabel})`
+      : `총 ${displayItems.length.toLocaleString("ko-KR")}건의 금연구역을 표시하고 있습니다. (선택 조건: ${limitLabel})`;
+  }
+
+  dialogResultsToolbar.hidden = false;
+  renderSmokingZoneList(dialogResultsList, displayItems);
+  dialogResultsList.hidden = false;
+}
+
+async function loadDialogSmokingZones(plan, forceReload = false) {
+  if (!plan || !dialogLoading) return;
+
+  activeDialogPlan = plan;
+  lastDialogResults = [];
+
+  dialogLoading.hidden = false;
+  dialogResultsToolbar.hidden = true;
+  dialogResultsList.hidden = true;
+  dialogEmpty.hidden = true;
+  dialogError.hidden = true;
+  dialogExportStatus.textContent = "";
+  dialogResultsList.innerHTML = "";
+
+  if (!forceReload && planResultsCache.has(plan.id)) {
+    dialogLoading.hidden = true;
+    renderDialogResults(plan, planResultsCache.get(plan.id));
+    return;
+  }
+
+  const limit =
+    plan.duration === "전체" ? 1000 : Number(plan.duration) || 100;
+  const limitLabel =
+    plan.duration === "전체" ? "전체 (최대 1,000개)" : `${limit}개`;
+  const requestRows = plan.qna ? 1000 : limit;
+
+  try {
+    const { items, totalCount } = await requestSmokingZoneApi(
+      plan.title,
+      requestRows
+    );
+
+    if (!activeDialogPlan || activeDialogPlan.id !== plan.id) return;
+
+    const filteredItems = plan.qna
+      ? items.filter((item) => matchesFacilityType(item, plan.qnaCount))
+      : items;
+    const displayItems = filteredItems.slice(0, limit);
+
+    const result = {
+      items,
+      filteredItems,
+      displayItems,
+      totalCount,
+      limitLabel
+    };
+    planResultsCache.set(plan.id, result);
+
+    dialogLoading.hidden = true;
+    renderDialogResults(plan, result);
+  } catch (error) {
+    if (!activeDialogPlan || activeDialogPlan.id !== plan.id) return;
+    dialogLoading.hidden = true;
+    dialogErrorMessage.textContent = "공공데이터를 불러오지 못했습니다.";
+    dialogErrorDetail.textContent = `네트워크 연결이나 공공데이터포털 서버가 일시적으로 불안정할 수 있습니다. 잠시 후 다시 시도해 주세요. (${error.message})`;
+    dialogError.hidden = false;
+  }
+}
 
 restartButton.addEventListener("click", () => {
   clearDraft();
@@ -1010,6 +1532,8 @@ restartButton.addEventListener("click", () => {
   formData.duration = "100";
   formData.qna = false;
   formData.qnaCount = "교육/어린이시설";
+  lastDetailResults = [];
+  lastDetailPlanId = null;
   heroTitleInput.value = "";
   heroTitleError.textContent = "";
   heroTitleInput.removeAttribute("aria-invalid");
@@ -1021,10 +1545,9 @@ restartButton.addEventListener("click", () => {
   setSubmitState("idle", "");
   searchResultsList.innerHTML = "";
   searchResultsList.hidden = true;
-  if (searchSummary) {
-    searchSummary.hidden = true;
-    searchSummary.textContent = "";
-  }
+  if (detailResultsToolbar) detailResultsToolbar.hidden = true;
+  if (searchSummary) searchSummary.textContent = "";
+  if (detailExportStatus) detailExportStatus.textContent = "";
   if (searchEmpty) searchEmpty.hidden = true;
   if (searchError) searchError.hidden = true;
   showStep(0, false);
@@ -1043,131 +1566,97 @@ if (changeConditionButton) {
 
 if (retrySearchButton) {
   retrySearchButton.addEventListener("click", () => {
-    fetchSmokingZones();
+    fetchSmokingZones(lastDetailPlanId);
   });
 }
 
-async function fetchSmokingZones() {
+if (detailExcelButton) {
+  detailExcelButton.addEventListener("click", () => {
+    const suffix = formData.qna
+      ? `${formData.title}_${formData.qnaCount}`
+      : formData.title;
+    exportResultsToCsv(
+      lastDetailResults,
+      `SmokeFree_상세검색_${suffix || "조회결과"}`,
+      detailExportStatus
+    );
+  });
+}
+
+async function fetchSmokingZones(planId = lastDetailPlanId) {
+  lastDetailPlanId = planId;
   searchLoading.hidden = false;
   searchResultsList.hidden = true;
-  if (searchSummary) {
-    searchSummary.hidden = true;
-    searchSummary.textContent = "";
-  }
+  if (detailResultsToolbar) detailResultsToolbar.hidden = true;
+  if (searchSummary) searchSummary.textContent = "";
+  if (detailExportStatus) detailExportStatus.textContent = "";
   if (searchEmpty) searchEmpty.hidden = true;
   if (searchError) searchError.hidden = true;
   searchResultsList.innerHTML = "";
+  lastDetailResults = [];
 
-  const apiKey =
-    "5%2BY1zwMSzW3g1bicboTzp1Hv3tECIrKQ6niTABRvowqGVv1xpaSxPQfllSCocK2Kv9z6bmJE3V8hDwhUeSS7wA%3D%3D";
   const limit =
     formData.duration === "전체" ? 1000 : Number(formData.duration) || 100;
   const limitLabel =
     formData.duration === "전체" ? "전체 (최대 1,000개)" : `${limit}개`;
-  const encodedKeyword = encodeURIComponent(formData.title);
-  const url = `https://api.data.go.kr/openapi/tn_pubr_public_prhsmk_zn_api?serviceKey=${apiKey}&numOfRows=${limit}&type=json&signguNm=${encodedKeyword}`;
+  const requestRows = formData.qna ? 1000 : limit;
 
   try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+    const { items, totalCount } = await requestSmokingZoneApi(
+      formData.title,
+      requestRows
+    );
+
+    const filteredItems = formData.qna
+      ? items.filter((item) => matchesFacilityType(item, formData.qnaCount))
+      : items;
+    const displayItems = filteredItems.slice(0, limit);
+
+    if (planId) {
+      planResultsCache.set(planId, {
+        items,
+        filteredItems,
+        displayItems,
+        totalCount,
+        limitLabel
+      });
     }
-
-    const textData = await response.text();
-    let data;
-    try {
-      data = JSON.parse(textData);
-    } catch {
-      throw new Error("응답 형식 오류");
-    }
-
-    const header = data.response?.header || data.header;
-    const resultCode = header?.resultCode;
-    const resultMsg = header?.resultMsg || data.resultMsg || "";
-    const isNoData = resultCode === "03" || /NO[_\s]?DATA/i.test(resultMsg);
-
-    const rawTotalCount =
-      data.response?.body?.totalCount ?? data.body?.totalCount;
-    const totalCount = Number(rawTotalCount);
-
-    let items = [];
-    if (data.response?.body?.items) {
-      items = data.response.body.items;
-    } else if (data.body?.items) {
-      items = data.body.items;
-    } else if (data.items) {
-      items = data.items;
-    } else if (!isNoData) {
-      const errorMsg =
-        resultMsg ||
-        data.response?.OpenAPI_ServiceResponse?.cmmMsgHeader?.returnAuthMsg ||
-        data.OpenAPI_ServiceResponse?.cmmMsgHeader?.returnAuthMsg;
-      if (
-        errorMsg &&
-        errorMsg !== "NORMAL SERVICE." &&
-        errorMsg !== "NORMAL_SERVICE"
-      ) {
-        throw new Error(errorMsg);
-      }
-    }
-
-    if (!Array.isArray(items) && items.item) {
-      items = items.item;
-    }
-
-    if (!Array.isArray(items)) {
-      items = [];
-    }
-
-    const displayItems = items.slice(0, limit);
 
     if (displayItems.length === 0) {
       searchLoading.hidden = true;
-      if (searchEmptyMessage) {
+      if (formData.qna && items.length > 0) {
+        searchEmptyMessage.textContent = `‘${formData.title}’의 조회 데이터 ${items.length.toLocaleString("ko-KR")}건 중 ‘${formData.qnaCount}’ 조건에 해당하는 금연구역이 없습니다.`;
+        if (searchEmptyGuide) {
+          searchEmptyGuide.textContent =
+            "상세 시설 유형 조건을 다른 항목으로 바꾸거나 해제한 뒤 다시 검색해 보세요.";
+        }
+      } else {
         searchEmptyMessage.textContent = `‘${formData.title}’에 해당하는 금연구역 검색 결과가 없습니다.`;
+        if (searchEmptyGuide) {
+          searchEmptyGuide.textContent =
+            "시군구명 표기(예: 관악구, 가평군)를 확인하거나 다른 지역명으로 조건을 바꿔 다시 검색해 보세요.";
+        }
       }
       if (searchEmpty) searchEmpty.hidden = false;
       return;
     }
 
+    lastDetailResults = displayItems;
     searchLoading.hidden = true;
 
-    if (searchSummary) {
+    if (searchSummary && detailResultsToolbar) {
       const hasTotal = Number.isFinite(totalCount) && totalCount > 0;
-      searchSummary.textContent = hasTotal
-        ? `전체 ${totalCount.toLocaleString("ko-KR")}건 중 ${displayItems.length.toLocaleString("ko-KR")}건을 표시하고 있습니다. (선택 조건: ${limitLabel})`
-        : `총 ${displayItems.length.toLocaleString("ko-KR")}건의 금연구역을 표시하고 있습니다. (선택 조건: ${limitLabel})`;
-      searchSummary.hidden = false;
+      if (formData.qna) {
+        searchSummary.textContent = `‘${formData.qnaCount}’ 조건에 일치하는 ${filteredItems.length.toLocaleString("ko-KR")}건 중 ${displayItems.length.toLocaleString("ko-KR")}건을 표시하고 있습니다. (선택 조건: ${limitLabel})`;
+      } else {
+        searchSummary.textContent = hasTotal
+          ? `전체 ${totalCount.toLocaleString("ko-KR")}건 중 ${displayItems.length.toLocaleString("ko-KR")}건을 표시하고 있습니다. (선택 조건: ${limitLabel})`
+          : `총 ${displayItems.length.toLocaleString("ko-KR")}건의 금연구역을 표시하고 있습니다. (선택 조건: ${limitLabel})`;
+      }
+      detailResultsToolbar.hidden = false;
     }
 
-    displayItems.forEach((item, index) => {
-      const li = document.createElement("li");
-      li.className = "result-item";
-
-      li.innerHTML = `
-        <div class="result-title">${index + 1}. ${item.prhsmkNm || "금연구역명 없음"}</div>
-        <dl class="result-details">
-          <dt>금연구역명</dt><dd>${item.prhsmkNm || "-"}</dd>
-          <dt>금연구역범위상세</dt><dd>${item.prhsmkScopeDesc || "-"}</dd>
-          <dt>시도명</dt><dd>${item.ctprvnNm || "-"}</dd>
-          <dt>시군구명</dt><dd>${item.signguNm || "-"}</dd>
-          <dt>금연구역구분</dt><dd>${item.prhsmkSe || "-"}</dd>
-          <dt>금연구역지정근거명</dt><dd>${item.prhsmkAppnBasis || "-"}</dd>
-          <dt>금연구역면적</dt><dd>${item.prhsmkAr ? item.prhsmkAr + " ㎡" : "-"}</dd>
-          <dt>위반과태료</dt><dd>${item.ffnlg ? item.ffnlg + " 원" : "-"}</dd>
-          <dt>위반신고전화번호</dt><dd>${item.phoneNumber || "-"}</dd>
-          <dt>소재지도로명주소</dt><dd>${item.rdnmadr || "-"}</dd>
-          <dt>소재지지번주소</dt><dd>${item.lnmadr || "-"}</dd>
-          <dt>관리기관명</dt><dd>${item.institutionNm || "-"}</dd>
-          <dt>위도</dt><dd>${item.latitude || "-"}</dd>
-          <dt>경도</dt><dd>${item.longitude || "-"}</dd>
-          <dt>데이터기준일자</dt><dd>${item.referenceDate || "-"}</dd>
-          <dt>제공기관코드</dt><dd>${item.instt_code || "-"}</dd>
-          <dt>제공기관기관명</dt><dd>${item.instt_nm || "-"}</dd>
-        </dl>
-      `;
-      searchResultsList.appendChild(li);
-    });
+    renderSmokingZoneList(searchResultsList, displayItems);
     searchResultsList.hidden = false;
   } catch (error) {
     searchLoading.hidden = true;
