@@ -1631,6 +1631,7 @@ body.dark .status-card.is-error .status-badge {
     font-size: 12px;
     white-space: nowrap;
   }
+}
 
 @media (max-width: 800px) {
   body {
