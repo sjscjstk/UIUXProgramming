@@ -1609,23 +1609,27 @@ body.dark .status-card.is-error .status-badge {
     width: min(100% - 32px, 1120px);
   }
 
+  .site-header .container {
+    width: 100%;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
   .header-inner {
     gap: 0 6px;
   }
 
   .brand img {
-    width: 84px;
+    width: 74px;
   }
 
-  .menu-toggle {
-    padding: 7px 10px;
-    margin-right: 0;
-    font-size: 13px;
-  }
-
+  .menu-toggle,
   .theme-button {
-    padding: 7px 10px;
-    font-size: 13px;
+    min-height: 36px;
+    padding: 6px 9px;
+    margin-right: 0;
+    font-size: 12px;
+    white-space: nowrap;
   }
 
 @media (max-width: 800px) {
